@@ -8,7 +8,12 @@ A techy + economic themed personal site. Plain HTML/CSS/JS: no build step, no fr
 - Pages: **Home · About · Projects · Achievements · Blog**
 - **About** has two views: *For everyone* (story, quick facts, a joke balance sheet) and *Professional (CV)*
 - **Download CV**: a camera-style "screenshot" animation, then a real PDF (A4) download
-- Respects `prefers-reduced-motion`
+- **Rupee rain** draws real-style ₹10–₹500 notes (front + back with each note's monument) and ₹1/₹2/₹5/₹10 coins; real photos can be dropped into `assets/notes/`
+- **Interactive terminal** on Home: `help`, `tax 1500000`, `compound 100000 12 10`, `sudo hire-me`, `money`, `chai`…
+- Live candlestick chart, faint digit-matrix background, custom cursor, magnetic buttons, 3D tilt cards, ₹ coin burst on every click
+- Scroll reveals, count-up stats, achievements stamp **UNLOCKED** as they appear
+- **Exploration meter**: visit all 5 pages to unlock the *Full Audit* jackpot. Konami code (↑↑↓↓←→←→BA) = infinite liquidity
+- Respects `prefers-reduced-motion` and touch devices
 
 ## Make it yours
 Edit **`js/data.js`**. Name, role, contact, story, CV, projects and achievements all come from there.
@@ -54,6 +59,8 @@ js/boot.js          CLI boot animation
 js/rain.js          rupee rain transition
 js/cv.js            CV sheet, screenshot animation, PDF export
 js/app.js           router + pages
+js/fx.js            cursor, background, tilt, reveals, explorer, easter eggs
+js/terminal.js      interactive home terminal
 js/markdown.js      tiny Markdown renderer for posts
 js/vendor/          html2canvas + jsPDF (bundled, MIT)
 posts/              blog posts + index.json

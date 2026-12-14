@@ -8,15 +8,15 @@
   /* ---------------- pages ---------------- */
   const pages = {
     home() {
-      const candles = candleSVG();
       return `
       <section class="hero">
         <div class="hero-text">
-          <div class="term">
-            <div class="term-bar"><span></span><span></span><span></span><em>~/${P.handle}</em></div>
-            <pre id="hero-term"></pre>
+          <div class="term" id="term">
+            <div class="term-bar"><span></span><span></span><span></span><em>~/${P.handle} — interactive</em></div>
+            <div class="term-out"></div>
+            <label class="term-in"><span class="ps">${P.handle}@ledger:~$</span><input spellcheck="false" autocomplete="off" aria-label="Terminal command" placeholder="type help"></label>
           </div>
-          <h1 class="glitch" data-text="${P.name}">${P.name}</h1>
+          <h1 class="glitch" data-scramble data-text="${P.name}">${P.name}</h1>
           <p class="role">${P.role}</p>
           <p class="tagline">${P.tagline}</p>
           <div class="cta">
@@ -24,10 +24,14 @@
             <a class="btn ghost" href="#/about/cv">view CV ↗</a>
           </div>
         </div>
-        <div class="hero-chart" aria-hidden="true">${candles}<div class="chart-label">CAREER/INR · 1D · ▲ compounding</div></div>
+        <div class="hero-chart tilt" aria-hidden="true">
+          <div class="chart-head"><span class="live">● LIVE</span> CAREER/INR <span class="chart-price"></span></div>
+          <svg viewBox="0 0 400 220" preserveAspectRatio="none"></svg>
+          <div class="chart-label">1D · candles refresh every second · not investment advice</div>
+        </div>
       </section>
       <section class="stats">
-        ${P.stats.map((s) => `<div class="stat"><b>${s.value}</b><span>${s.label}</span></div>`).join("")}
+        ${P.stats.map((s) => `<div class="stat tilt"><b data-count="${s.value}">${/^\d/.test(s.value) ? "0" : s.value}</b><span>${s.label}</span></div>`).join("")}
       </section>
       <section class="split">
         <div class="card">
@@ -92,7 +96,7 @@
       <section class="page-head"><h2><span class="hash">$</span> ls ~/projects</h2></section>
       <section class="grid">
         ${P.projects.map((p, i) => `
-          <a class="card project" href="${p.link}" target="_blank" rel="noopener" style="--i:${i}">
+          <a class="card project tilt" href="${p.link}" target="_blank" rel="noopener" style="--i:${i}">
             <div class="proj-top"><span class="file">📁 ${p.name.toLowerCase().replace(/\s+/g, "-")}/</span><span class="metric">${p.metric}</span></div>
             <h3>${p.name}</h3>
             <p>${p.desc}</p>
@@ -109,6 +113,7 @@
           <div class="commit" style="--i:${i}">
             <span class="dot"></span>
             <div class="card">
+              <span class="stamp">UNLOCKED</span>
               <div class="sha">commit ${hash(a.title)} <span class="year">· ${a.year}</span></div>
               <h3>${a.title}</h3>
               <p>${a.detail}</p>
@@ -132,7 +137,7 @@
   /* ---------------- after-render hooks ---------------- */
   const after = {
     home() {
-      typeHero();
+      window.Terminal.mount(document.getElementById("term"));
       loadPosts().then((list) => {
         const el = $("#latest");
         if (!el) return;
@@ -204,6 +209,7 @@
     document.title = `${P.name} — ${name[0].toUpperCase() + name.slice(1)}`;
     scrollTo(0, 0);
     after[name] && after[name](sub);
+    window.Fx.page(name, view);
   }
 
   let first = true;
@@ -214,39 +220,6 @@
   }
 
   /* ---------------- bits ---------------- */
-  async function typeHero() {
-    const el = $("#hero-term");
-    if (!el) return;
-    for (const line of P.heroLines) {
-      const row = document.createElement("div");
-      row.innerHTML = `<span class="ps">${P.handle}@ledger:~$</span> `;
-      el.appendChild(row);
-      const span = document.createElement("span");
-      row.appendChild(span);
-      for (const ch of line) { if (!document.body.contains(el)) return; span.textContent += ch; await sleep(22); }
-      await sleep(260);
-    }
-    const c = document.createElement("div");
-    c.innerHTML = `<span class="ps">${P.handle}@ledger:~$</span> <span class="cursor">▋</span>`;
-    el.appendChild(c);
-  }
-
-  function candleSVG() {
-    const n = 26, w = 400, h = 220;
-    let price = 100, out = "";
-    for (let i = 0; i < n; i++) {
-      const open = price;
-      price = Math.max(20, price + (Math.random() - 0.38) * 14);
-      const close = price, hi = Math.max(open, close) + Math.random() * 6, lo = Math.min(open, close) - Math.random() * 6;
-      const y = (v) => h - ((v - 40) / 220) * h;
-      const x = 10 + i * ((w - 20) / n), up = close >= open;
-      out += `<g class="${up ? "up" : "dn"}" style="--i:${i}">
-        <line x1="${x + 5}" x2="${x + 5}" y1="${y(hi)}" y2="${y(lo)}"/>
-        <rect x="${x}" width="10" y="${y(Math.max(open, close))}" height="${Math.max(2, Math.abs(y(open) - y(close)))}"/></g>`;
-    }
-    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${out}</svg>`;
-  }
-
   function ticker() {
     const items = [
       ["CURIOSITY", "+4.20%"], ["CHAI/INR", "+0.75%"], ["SLEEP", "-2.10%"], ["COMMITS", "+12.0%"],
@@ -264,6 +237,7 @@
   $("#burger").addEventListener("click", () => $("#menu").classList.toggle("open"));
   ticker();
   window.Rain.init();
+  window.Fx.init();
   addEventListener("hashchange", onRoute);
 
   window.Boot.run().then(() => {
