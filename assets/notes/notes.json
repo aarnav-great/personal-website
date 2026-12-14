@@ -6,6 +6,10 @@
     "back": "20-back.jpg",
     "front": "20-front.jpg"
   },
+  "50": {
+    "back": "50-back.jpg",
+    "front": "50-front.jpg"
+  },
   "500": {
     "back": "500-back.jpg",
     "front": "500-front.jpg"
