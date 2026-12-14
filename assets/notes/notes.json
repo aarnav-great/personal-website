@@ -1,1 +1,13 @@
-{}
+{
+  "10": {
+    "front": "10-front.jpg"
+  },
+  "20": {
+    "back": "20-back.jpg",
+    "front": "20-front.jpg"
+  },
+  "500": {
+    "back": "500-back.jpg",
+    "front": "500-front.jpg"
+  }
+}
