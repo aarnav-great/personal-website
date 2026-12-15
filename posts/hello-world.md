@@ -1,19 +1,21 @@
 ---
-title: Hello, world — and hello, ledger
-date: 2026-12-01
-tags: meta, intro
-summary: Why this site exists, and what you can expect to read here.
+title: Hello, world
+date: 2026-12-15
+tags: intro
+summary: Who I am, why this site exists, and what I'll write about.
 ---
 
-Every good set of books starts with an **opening balance**. This post is mine.
+Hi, I'm **Aarnav**, a Class 10 student from Surat.
+
+I'm interested in how money works and in writing code, and this site is where the two meet.
 
 ## What I'll write about
 
-- Company law under the *Companies Act, 2013*
-- Direct tax under the *Income-tax Act, 2025*
-- Markets, money and macroeconomics
-- Code that makes all of the above less painful
+- **Money basics**: saving, budgeting and investing, explained simply
+- **Economics** in everyday news
+- **Code**: things I build with Python, JavaScript and PHP
+- **PaisaPath Foundation**: what we're learning while teaching financial literacy to students
 
-> Debit what comes in, credit what goes out — and always keep your curiosity on the asset side.
+> The best time to learn about money is before you have much of it.
 
-More soon.
+Thanks for stopping by.

@@ -30,7 +30,7 @@ window.Terminal = (function () {
       "  <b>compound</b> &lt;P&gt; &lt;r%&gt; &lt;yrs&gt;   future value of an investment",
       "  <b>money</b>                make it rain",
       "  <b>chai</b>                 refuel",
-      "  <b>sudo hire-me</b>         you know you want to",
+      "  <b>sudo collaborate</b>     work with me",
       "  <b>clear</b>                clear the screen"
     ],
     whoami: () => [`<b>${P().name}</b> — ${P().role}`, `<span class="dim">${P().tagline}</span>`],
@@ -66,10 +66,19 @@ window.Terminal = (function () {
     rain: () => COMMANDS.money(),
     chai: () => ["   ( (", "    ) )", "  ........", "  |      |]  ☕ cutting chai served. productivity +42%", "  \\      /", "   `----'"],
     coffee: () => ["418 I'm a teapot. Try <b>chai</b>."],
-    sudo: (a) => a.join(" ") === "hire-me"
-      ? ["[sudo] password for recruiter: ********", "<span class='g'>✔ Access granted.</span>", `Reach out: <a href="mailto:${P().email}">${P().email}</a>`]
+    sudo: (a) => ["collaborate", "hire-me"].includes(a.join(" "))
+      ? ["[sudo] password for visitor: ********", "<span class='g'>✔ Access granted.</span>", `Reach out: <a href="mailto:${P().email}">${P().email}</a>`]
+      : a[0] === "admin" ? (setTimeout(() => (location.hash = "#/admin"), 300), ["<span class='g'>→ opening admin…</span>"])
       : ["sudo: permission denied — this incident will be reported to the auditor."],
-    hire: () => ["did you mean: <b>sudo hire-me</b>?"],
+    hire: () => ["did you mean: <b>sudo collaborate</b>?"],
+    "balance-sheet": () => [
+      "<b>Personal balance sheet</b> <span class='dim'>(as at today)</span>",
+      "  Liabilities                    ₹ | Assets                          ₹",
+      "  Unread books                  42 | Curiosity (non-depreciating)    ∞",
+      "  Half-finished projects        17 | Ideas in the pipeline          99",
+      "  Pending homework               ?? | Goodwill (not recognised)       —",
+      "<span class='dim'>Dr = Cr. Mostly.</span>"
+    ],
     date: () => [new Date().toString()],
     echo: (a) => [esc(a.join(" "))],
     exit: () => ["There is no exit. Only compounding."],

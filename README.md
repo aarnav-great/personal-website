@@ -15,29 +15,19 @@ A techy + economic themed personal site. Plain HTML/CSS/JS: no build step, no fr
 - **Exploration meter**: visit all 5 pages to unlock the *Full Audit* jackpot. Konami code (↑↑↓↓←→←→BA) = infinite liquidity
 - Respects `prefers-reduced-motion` and touch devices
 
-## Make it yours
-Edit **`js/data.js`**. Name, role, contact, story, CV, projects and achievements all come from there.
+## Editing the site: the admin page
+Go to **`yourdomain/#/admin`** (or type `sudo admin` in the home terminal).
+From there you can edit **Projects, Achievements, Blog posts, Profile and CV**, then press **Save & publish**.
+Changes are saved straight into this repo and the site updates in about a minute after your host redeploys.
 
-## Writing a blog post (only you can)
-Posts are Markdown files in `posts/`. There is no public editor: only people with push access
-to this private repo can publish, so only you can write.
+**Login (one time):** create a GitHub *fine-grained token*:
+1. https://github.com/settings/personal-access-tokens/new
+2. Repository access → **Only select repositories** → `personal-website`
+3. Permissions → Repository → **Contents: Read and write**
+4. Paste it into the admin login. It stays in your browser only; nobody else can log in without it.
 
-```bash
-./new-post.sh "My post title"   # creates posts/my-post-title.md and registers it
-# edit the file, then:
-git add posts && git commit -m "New post" && git push
-```
-
-Each post starts with front matter:
-```
----
-title: My post title
-date: 2026-12-14
-tags: tax, tech
-summary: One line shown in the list.
----
-```
-Supported Markdown: headings, **bold**, *italic*, `code`, code blocks, links, images, lists, quotes, `---`.
+All content lives in **`content.json`**; blog posts are Markdown files in `posts/`.
+You can still edit these by hand (or with `./new-post.sh "Title"`) if you prefer.
 
 ## Run locally
 The blog loads files with `fetch`, so use a local server instead of opening the file directly:
@@ -54,7 +44,8 @@ command empty and set the output directory to `/`.
 ```
 index.html          shell + boot screen + rain canvas
 css/style.css       all styles
-js/data.js          ← your content
+content.json        ← all site content (edited by the admin page)
+js/admin.js         admin panel (GitHub login, editors, publish)
 js/boot.js          CLI boot animation
 js/rain.js          rupee rain transition
 js/cv.js            CV sheet, screenshot animation, PDF export

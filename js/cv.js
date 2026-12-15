@@ -9,17 +9,17 @@ window.CV = (function () {
       <div class="cv-item">
         <div class="cv-row"><b>${e.title}</b><span>${e.period}</span></div>
         <div class="cv-org">${e.org}</div>
-        <ul>${e.points.map((x) => `<li>${x}</li>`).join("")}</ul>
+        <ul>${(e.points || []).map((x) => `<li>${x}</li>`).join("")}</ul>
       </div>`).join("");
     const edu = p.education.map((e) => `
       <div class="cv-item">
         <div class="cv-row"><b>${e.title}</b><span>${e.period}</span></div>
         <div class="cv-org">${e.org}</div>
       </div>`).join("");
-    const skills = Object.entries(p.skills).map(([k, v]) =>
-      `<div class="cv-skill"><h5>${k}</h5><p>${v.join(" · ")}</p></div>`).join("");
-    const projects = p.projects.slice(0, 3).map((x) => `<li><b>${x.name}</b> — ${x.desc}</li>`).join("");
-    const ach = p.achievements.slice(0, 4).map((a) => `<li><b>${a.year}</b> — ${a.title}</li>`).join("");
+    const skills = (p.skills || []).map((sk) =>
+      `<div class="cv-skill"><h5>${sk.group}</h5><p>${(sk.items || []).join(" · ")}</p></div>`).join("");
+    const projects = (p.projects || []).slice(0, 3).map((x) => `<li><b>${x.name}</b> — ${x.desc}</li>`).join("");
+    const ach = (p.achievements || []).slice(0, 4).map((a) => `<li><b>${a.year}</b> — ${a.title}</li>`).join("");
 
     return `
       <article class="cv-sheet" id="cv-sheet">
@@ -29,19 +29,19 @@ window.CV = (function () {
             <div class="cv-role">${p.role}</div>
           </div>
           <div class="cv-contact">
-            <div>${p.email}</div><div>${p.phone}</div><div>${p.location}</div>
-            ${p.links.map((l) => `<div>${l.url.replace(/^https?:\/\/(www\.)?/, "")}</div>`).join("")}
+            ${[p.email, p.phone, p.location].filter(Boolean).map((x) => `<div>${x}</div>`).join("")}
+            ${(p.links || []).map((l) => `<div>${l.url.replace(/^https?:\/\/(www\.)?/, "")}</div>`).join("")}
           </div>
         </header>
         <section><h4>Profile</h4><p>${p.summary}</p></section>
-        <section><h4>Experience</h4>${exp}</section>
+        ${p.experience && p.experience.length ? `<section><h4>${p.experienceTitle || "Experience"}</h4>${exp}</section>` : ""}
         <div class="cv-cols">
           <section><h4>Education &amp; Qualifications</h4>${edu}</section>
-          <section><h4>Skills</h4>${skills}<h5 class="cv-lang">Languages</h5><p>${p.languages.join(" · ")}</p></section>
+          <section><h4>Skills</h4>${skills}<h5 class="cv-lang">Languages</h5><p>${(p.languages || []).join(" · ")}</p></section>
         </div>
         <div class="cv-cols">
-          <section><h4>Selected Projects</h4><ul>${projects}</ul></section>
-          <section><h4>Achievements</h4><ul>${ach}</ul></section>
+          ${projects ? `<section><h4>Selected Projects</h4><ul>${projects}</ul></section>` : ""}
+          ${ach ? `<section><h4>Achievements</h4><ul>${ach}</ul></section>` : ""}
         </div>
       </article>`;
   }

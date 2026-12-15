@@ -1,6 +1,8 @@
 /* Router, pages and small UI bits. */
-(function () {
-  const P = window.PROFILE;
+(async function () {
+  // All site content lives in content.json (edited from the admin page).
+  const P = window.PROFILE = await fetch("content.json", { cache: "no-cache" }).then((r) => r.json());
+  const esc = (s) => window.MD.esc(String(s ?? ""));
   const view = document.getElementById("view");
   const $ = (s, r = document) => r.querySelector(s);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,12 +37,9 @@
       </section>
       <section class="split">
         <div class="card">
-          <h3><span class="hash">#</span> what I do</h3>
+          <h3><span class="hash">#</span> focus areas</h3>
           <ul class="bullets">
-            <li><b>Corporate law</b> — Companies Act, 2013, ROC/MCA, board processes</li>
-            <li><b>Taxation</b> — Income-tax Act, 2025, assessments &amp; planning</li>
-            <li><b>Economics</b> — markets, policy and how money actually moves</li>
-            <li><b>Technology</b> — tools that make compliance boringly reliable</li>
+            ${(P.focus || []).map((f) => `<li><b>${f.title}</b> — ${f.text}</li>`).join("")}
           </ul>
         </div>
         <div class="card" id="latest">
@@ -71,37 +70,27 @@
           <div class="card story">${P.story.map((s) => `<p>${s}</p>`).join("")}</div>
           <div class="card">
             <h3><span class="hash">#</span> quick facts</h3>
-            <dl class="facts">${P.fun.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+            <dl class="facts">${(P.facts || []).map((f) => `<dt>${f.label}</dt><dd>${f.value}</dd>`).join("")}</dl>
             <h3><span class="hash">#</span> find me</h3>
             <div class="links">${P.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("")}
               <a href="mailto:${P.email}">Email ↗</a></div>
           </div>
         </div>
-        <div class="balance card">
-          <h3><span class="hash">#</span> personal balance sheet <span class="muted">(as at today)</span></h3>
-          <table>
-            <thead><tr><th>Liabilities</th><th>₹</th><th>Assets</th><th>₹</th></tr></thead>
-            <tbody>
-              <tr><td>Unread books</td><td>42</td><td>Curiosity (non-depreciating)</td><td>∞</td></tr>
-              <tr><td>Half-finished side projects</td><td>17</td><td>Professional qualifications</td><td>2</td></tr>
-              <tr><td>Open browser tabs</td><td>96</td><td>Goodwill (self-generated, not recognised)</td><td>—</td></tr>
-              <tr class="tot"><td>Total</td><td>155</td><td>Total</td><td>∞</td></tr>
-            </tbody>
-          </table>
-        </div>`}`;
+`}`;
     },
 
     projects() {
       return `
       <section class="page-head"><h2><span class="hash">$</span> ls ~/projects</h2></section>
       <section class="grid">
+        ${P.projects.length ? "" : `<p class="muted">Projects coming soon.</p>`}
         ${P.projects.map((p, i) => `
-          <a class="card project tilt" href="${p.link}" target="_blank" rel="noopener" style="--i:${i}">
+          <${p.link ? "a" : "div"} class="card project tilt" ${p.link ? `href="${esc(p.link)}" target="_blank" rel="noopener"` : ""} style="--i:${i}">
             <div class="proj-top"><span class="file">📁 ${p.name.toLowerCase().replace(/\s+/g, "-")}/</span><span class="metric">${p.metric}</span></div>
             <h3>${p.name}</h3>
             <p>${p.desc}</p>
-            <div class="tags">${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
-          </a>`).join("")}
+            <div class="tags">${(p.tags || []).map((t) => `<span>${t}</span>`).join("")}</div>
+          </${p.link ? "a" : "div"}>`).join("")}
       </section>`;
     },
 
@@ -122,6 +111,10 @@
       </section>`;
     },
 
+    admin() {
+      return window.Admin.render();
+    },
+
     blog(slug) {
       if (slug) {
         return `<article class="post card" id="post"><p class="muted">loading post…</p></article>
@@ -129,7 +122,7 @@
       }
       return `
       <section class="page-head"><h2><span class="hash">$</span> tail -f blog.log</h2>
-        <p class="muted">Notes on law, tax, markets and code.</p></section>
+        <p class="muted">Notes on economics, money, startups and code.</p></section>
       <section id="posts" class="posts"><p class="muted">loading…</p></section>`;
     }
   };
@@ -147,6 +140,7 @@
           : `<p class="muted">No posts yet.</p>`);
       });
     },
+    admin() { window.Admin.mount(view); },
     about(sub) {
       if (sub === "cv") $("#cv-dl").addEventListener("click", (e) => window.CV.download(e.currentTarget));
     },
@@ -167,11 +161,12 @@
 
   /* ---------------- blog loading ---------------- */
   let postCache = null;
+  window.App = { clearPosts: () => { postCache = null; }, loadPosts: () => loadPosts() };
   async function loadPosts() {
     if (postCache) return postCache;
     const idx = await fetch("posts/index.json", { cache: "no-cache" }).then((r) => r.json());
     const list = await Promise.all(idx.map(async (slug) => {
-      const src = await fetch(`posts/${slug}.md`).then((r) => r.text());
+      const src = await fetch(`posts/${slug}.md`, { cache: "no-cache" }).then((r) => r.text());
       const { meta, body } = window.MD.frontMatter(src);
       return { slug, body, ...meta };
     }));
@@ -209,7 +204,7 @@
     document.title = `${P.name} — ${name[0].toUpperCase() + name.slice(1)}`;
     scrollTo(0, 0);
     after[name] && after[name](sub);
-    window.Fx.page(name, view);
+    if (name !== "admin") window.Fx.page(name, view);
   }
 
   let first = true;
@@ -222,9 +217,9 @@
   /* ---------------- bits ---------------- */
   function ticker() {
     const items = [
-      ["CURIOSITY", "+4.20%"], ["CHAI/INR", "+0.75%"], ["SLEEP", "-2.10%"], ["COMMITS", "+12.0%"],
-      ["DUE-DATES-MISSED", "-100%"], ["COMPOUNDING", "+∞"], ["DEBUGGING", "-0.30%"], ["READING", "+3.14%"],
-      ["SIDE-PROJECTS", "+8.00%"], ["DR=CR", "0.00%"]
+      ["ECONOMICS", "+4.20%"], ["PYTHON", "+3.10%"], ["JAVASCRIPT", "+2.60%"], ["PHP", "+1.40%"],
+      ["MYSQL", "+1.90%"], ["ENTREPRENEURSHIP", "+5.00%"], ["PAISAPATH", "+8.00%"], ["OLYMPIADS", "+2.25%"],
+      ["CURIOSITY", "+∞"], ["COMPOUNDING", "+12.0%"]
     ];
     const html = items.map(([k, v]) => `<span><b>${k}</b> <i class="${v.startsWith("-") ? "dn" : "up"}">${v.startsWith("-") ? "▼" : "▲"} ${v}</i></span>`).join("");
     $("#ticker").innerHTML = html + html;

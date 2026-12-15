@@ -73,7 +73,7 @@ window.Fx = (function () {
   function coins() {
     if (reduce) return;
     addEventListener("pointerdown", (e) => {
-      if (e.target.closest("input, textarea, .cv-sheet")) return;
+      if (e.target.closest("input, textarea, .cv-sheet, .adm")) return;
       for (let i = 0; i < 6; i++) {
         const s = document.createElement("span");
         s.className = "coin-pop";

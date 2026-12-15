@@ -1,18 +1,19 @@
 /* Boot sequence: a fake terminal that "starts" the site. */
 window.Boot = (function () {
   const LINES = [
-    { t: "$ ssh guest@ledger-and-logic.in", d: 260, type: true },
+    { t: "$ ssh guest@aarnav-kejriwal", d: 260, type: true },
     { t: "Connecting… handshake ok (AES-256, INR-secure)", d: 140 },
     { t: "", d: 60 },
     { t: "  ██▀▀▄  RUPEE-OS v20.26  ·  kernel: compound-interest", d: 40, cls: "gold" },
     { t: "  ██▄▄▀  “Debit the curious, credit the wise.”", d: 160, cls: "gold" },
     { t: "", d: 60 },
     { t: "[ OK ] Mounting /ledger ............................ done", d: 110, cls: "ok" },
-    { t: "[ OK ] Loading module companies_act_2013.ko ........ done", d: 110, cls: "ok" },
-    { t: "[ OK ] Loading module income_tax_act_2025.ko ....... done", d: 110, cls: "ok" },
+    { t: "[ OK ] Loading module economics.ko ................. done", d: 110, cls: "ok" },
+    { t: "[ OK ] Starting python3 · node · php · mysql ........ done", d: 110, cls: "ok" },
+    { t: "[ OK ] Starting paisapath-foundation.service ....... active", d: 110, cls: "ok" },
     { t: "[ OK ] Reconciling trial balance ................... Dr = Cr", d: 120, cls: "ok" },
     { t: "[ OK ] Syncing market feed (NIFTY · SENSEX · INR)", d: 120, cls: "ok" },
-    { t: "[WARN] Coffee level low — switching to chai", d: 160, cls: "warn" },
+    { t: "[ OK ] Compiling curiosity ......................... ∞", d: 160, cls: "warn" },
     { t: "", d: 40 },
     { t: "$ npm run portfolio", d: 200, type: true },
     { t: "PROGRESS", d: 0 },
