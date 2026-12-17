@@ -11,11 +11,6 @@
     { "label": "GitHub", "url": "https://github.com/aarnav-great" },
     { "label": "Instagram", "url": "https://www.instagram.com/paisapath_foundation" }
   ],
-  "heroLines": [
-    "whoami",
-    "cat interests.txt  →  economics · coding · entrepreneurship · olympiads",
-    "./build --future"
-  ],
   "stats": [
     { "value": "10", "label": "Grade · CBSE" },
     { "value": "1", "label": "foundation started" },
@@ -71,7 +66,7 @@
     },
     {
       "name": "This website",
-      "desc": "A hand-built personal site with a CLI boot screen, rupee-rain transitions, a CV-to-PDF export and an admin panel.",
+      "desc": "A hand-built personal site with an animated design board, rupee-note page transitions, light and dark mode, a CV-to-PDF export and an admin panel.",
       "tags": ["HTML", "CSS", "JavaScript"],
       "link": "",
       "metric": "Live"

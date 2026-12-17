@@ -1,51 +1,54 @@
-/* Router, pages and small UI bits. */
+/* Router and pages. All content comes from content.json (edited on the admin page). */
 (async function () {
-  // All site content lives in content.json (edited from the admin page).
   const P = window.PROFILE = await fetch("content.json", { cache: "no-cache" }).then((r) => r.json());
-  const esc = (s) => window.MD.esc(String(s ?? ""));
   const view = document.getElementById("view");
   const $ = (s, r = document) => r.querySelector(s);
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const esc = (s) => window.MD.esc(String(s ?? ""));
+  const PASTELS = ["var(--mint)", "var(--yellow)", "var(--lilac)", "var(--sky)", "var(--peach)"];
+
+  const ICONS = {
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>',
+    rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2M14.5 4.5C17 2 21 3 21 3s1 4-1.5 6.5L13 16l-5-5 6.5-6.5ZM8 11l-3 1 2 2M13 16l-1 3-2-2"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>',
+    spark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg>'
+  };
+  const iconFor = (text, i) => {
+    const t = (text || "").toLowerCase();
+    if (/econ|financ|money|market/.test(t)) return ICONS.chart;
+    if (/cod|tech|program|web|app/.test(t)) return ICONS.code;
+    if (/entrepre|startup|business|found/.test(t)) return ICONS.rocket;
+    if (/compet|olymp|award|quiz/.test(t)) return ICONS.trophy;
+    return ICONS.spark;
+  };
 
   /* ---------------- pages ---------------- */
   const pages = {
     home() {
       return `
       <section class="hero">
-        <div class="hero-text">
-          <div class="term" id="term">
-            <div class="term-bar"><span></span><span></span><span></span><em>~/${P.handle} — interactive</em></div>
-            <div class="term-out"></div>
-            <label class="term-in"><span class="ps">${P.handle}@ledger:~$</span><input spellcheck="false" autocomplete="off" aria-label="Terminal command" placeholder="type help"></label>
-          </div>
-          <h1 class="glitch" data-scramble data-text="${P.name}">${P.name}</h1>
-          <p class="role">${P.role}</p>
-          <p class="tagline">${P.tagline}</p>
+        <div>
+          <span class="hello"><span class="wave">👋</span> Hi, I'm ${esc(P.name.split(" ")[0])}</span>
+          <h1>${esc(P.name)}</h1>
+          <p class="role">${esc(P.role)}</p>
+          <p class="tagline">${esc(P.tagline)}</p>
           <div class="cta">
-            <a class="btn" href="#/about">./about --me</a>
-            <a class="btn ghost" href="#/about/cv">view CV ↗</a>
+            <a class="btn" href="#/about">About me →</a>
+            <a class="btn ghost" href="#/projects">See projects</a>
           </div>
         </div>
-        <div class="hero-chart tilt" aria-hidden="true">
-          <div class="chart-head"><span class="live">● LIVE</span> CAREER/INR <span class="chart-price"></span></div>
-          <svg viewBox="0 0 400 220" preserveAspectRatio="none"></svg>
-          <div class="chart-label">1D · candles refresh every second · not investment advice</div>
-        </div>
+        ${window.Board.markup(P)}
       </section>
       <section class="stats">
-        ${P.stats.map((s) => `<div class="stat tilt"><b data-count="${s.value}">${/^\d/.test(s.value) ? "0" : s.value}</b><span>${s.label}</span></div>`).join("")}
+        ${(P.stats || []).map((s) => `<div class="stat"><b data-count="${esc(s.value)}">${/^\d/.test(s.value) ? "0" : esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}
+      </section>
+      <h2 class="section-title">What I'm into</h2>
+      <section class="focus">
+        ${(P.focus || []).map((f, i) => `<div class="card"><div class="ico" style="background:${PASTELS[i % 5]}">${iconFor(f.title, i)}</div><h3>${f.title}</h3><p>${f.text}</p></div>`).join("")}
       </section>
       <section class="split">
-        <div class="card">
-          <h3><span class="hash">#</span> focus areas</h3>
-          <ul class="bullets">
-            ${(P.focus || []).map((f) => `<li><b>${f.title}</b> — ${f.text}</li>`).join("")}
-          </ul>
-        </div>
-        <div class="card" id="latest">
-          <h3><span class="hash">#</span> latest from the blog</h3>
-          <p class="muted">loading…</p>
-        </div>
+        <div class="card" id="feat-project">${featuredProject()}</div>
+        <div class="card" id="latest"><h3>Latest post</h3><p class="muted">Loading…</p></div>
       </section>`;
     },
 
@@ -53,97 +56,102 @@
       const cv = sub === "cv";
       return `
       <section class="page-head">
-        <h2><span class="hash">$</span> cat about.md</h2>
+        <h2>${cv ? "My <span class=\"hl\">CV</span>" : "About <span class=\"hl\">me</span>"}</h2>
         <div class="toggle" role="tablist">
-          <a href="#/about" class="${cv ? "" : "on"}" role="tab">🙂 For everyone</a>
-          <a href="#/about/cv" class="${cv ? "on" : ""}" role="tab">💼 Professional (CV)</a>
+          <a href="#/about" class="${cv ? "" : "on"}" role="tab">Story</a>
+          <a href="#/about/cv" class="${cv ? "on" : ""}" role="tab">CV</a>
         </div>
       </section>
       ${cv ? `
         <div class="cv-actions">
-          <span class="muted">A one-page résumé. Hit download to snap it as a PDF.</span>
-          <button class="btn" id="cv-dl">⬇ Download CV (PDF)</button>
+          <span class="muted">A one-page résumé, ready to download.</span>
+          <button class="btn" id="cv-dl">⬇ Download PDF</button>
         </div>
         <div class="cv-frame"><i></i><i></i><i></i><i></i>${window.CV.sheet()}</div>
       ` : `
         <div class="about-grid">
-          <div class="card story">${P.story.map((s) => `<p>${s}</p>`).join("")}</div>
+          <div class="card story">${(P.story || []).map((s) => `<p>${s}</p>`).join("")}</div>
           <div class="card">
-            <h3><span class="hash">#</span> quick facts</h3>
+            <h3 class="label">Quick facts</h3>
             <dl class="facts">${(P.facts || []).map((f) => `<dt>${f.label}</dt><dd>${f.value}</dd>`).join("")}</dl>
-            <h3><span class="hash">#</span> find me</h3>
-            <div class="links">${P.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${l.label} ↗</a>`).join("")}
-              <a href="mailto:${P.email}">Email ↗</a></div>
+            <h3 class="label">Find me</h3>
+            <div class="links">${(P.links || []).map((l) => `<a class="chip" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}
+              ${P.email ? `<a class="chip" href="mailto:${esc(P.email)}">Email ↗</a>` : ""}</div>
           </div>
-        </div>
-`}`;
+        </div>`}`;
     },
 
     projects() {
       return `
-      <section class="page-head"><h2><span class="hash">$</span> ls ~/projects</h2></section>
+      <section class="page-head"><h2>Things I've <span class="hl">built</span></h2><p>Projects, initiatives and experiments.</p></section>
       <section class="grid">
-        ${P.projects.length ? "" : `<p class="muted">Projects coming soon.</p>`}
-        ${P.projects.map((p, i) => `
-          <${p.link ? "a" : "div"} class="card project tilt" ${p.link ? `href="${esc(p.link)}" target="_blank" rel="noopener"` : ""} style="--i:${i}">
-            <div class="proj-top"><span class="file">📁 ${p.name.toLowerCase().replace(/\s+/g, "-")}/</span><span class="metric">${p.metric}</span></div>
-            <h3>${p.name}</h3>
-            <p>${p.desc}</p>
-            <div class="tags">${(p.tags || []).map((t) => `<span>${t}</span>`).join("")}</div>
-          </${p.link ? "a" : "div"}>`).join("")}
+        ${(P.projects || []).length ? "" : `<p class="muted">Projects coming soon.</p>`}
+        ${(P.projects || []).map((p, i) => {
+          const tag = p.link ? "a" : "div";
+          return `<${tag} class="card project" ${p.link ? `href="${esc(p.link)}" target="_blank" rel="noopener"` : ""}>
+            <div class="band" style="background:${PASTELS[i % 5]}"><div class="ico">${iconFor(p.name + " " + (p.tags || []).join(" "), i)}</div>${p.metric ? `<span class="metric">${esc(p.metric)}</span>` : ""}</div>
+            <div class="body">
+              <h3>${esc(p.name)}</h3>
+              <p>${esc(p.desc)}</p>
+              <div class="tags">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+              ${p.link ? `<span class="visit">Visit ↗</span>` : ""}
+            </div>
+          </${tag}>`;
+        }).join("")}
       </section>`;
     },
 
     achievements() {
       return `
-      <section class="page-head"><h2><span class="hash">$</span> git log --achievements</h2></section>
+      <section class="page-head"><h2><span class="hl">Achievements</span></h2><p>Milestones so far, newest first.</p></section>
       <section class="timeline">
-        ${P.achievements.map((a, i) => `
-          <div class="commit" style="--i:${i}">
-            <span class="dot"></span>
+        ${(P.achievements || []).length ? "" : `<p class="muted">Coming soon.</p>`}
+        ${(P.achievements || []).map((a) => `
+          <div class="ach">
+            <span class="badge">🏆</span>
             <div class="card">
-              <span class="stamp">UNLOCKED</span>
-              <div class="sha">commit ${hash(a.title)} <span class="year">· ${a.year}</span></div>
-              <h3>${a.title}</h3>
-              <p>${a.detail}</p>
+              <span class="chip">${esc(a.year)}</span>
+              <h3>${esc(a.title)}</h3>
+              <p>${esc(a.detail)}</p>
             </div>
           </div>`).join("")}
       </section>`;
     },
 
-    admin() {
-      return window.Admin.render();
+    blog(slug) {
+      if (slug) return `<article class="post card" id="post"><p class="muted">Loading post…</p></article>
+        <p style="text-align:center"><a href="#/blog" class="btn ghost">← All posts</a></p>`;
+      return `
+      <section class="page-head"><h2>The <span class="hl">blog</span></h2><p>Notes on economics, money, startups and code.</p></section>
+      <section id="posts" class="posts"><p class="muted">Loading…</p></section>`;
     },
 
-    blog(slug) {
-      if (slug) {
-        return `<article class="post card" id="post"><p class="muted">loading post…</p></article>
-                <p><a href="#/blog" class="btn ghost">← all posts</a></p>`;
-      }
-      return `
-      <section class="page-head"><h2><span class="hash">$</span> tail -f blog.log</h2>
-        <p class="muted">Notes on economics, money, startups and code.</p></section>
-      <section id="posts" class="posts"><p class="muted">loading…</p></section>`;
-    }
+    admin() { return window.Admin.render(); }
   };
+
+  function featuredProject() {
+    const p = (P.projects || [])[0];
+    if (!p) return `<h3>Featured project</h3><p class="muted">Coming soon.</p>`;
+    return `<h3>Featured project</h3><a class="feature-link" href="#/projects"><b>${esc(p.name)}</b><p>${esc(p.desc)}</p></a>`;
+  }
 
   /* ---------------- after-render hooks ---------------- */
   const after = {
     home() {
-      window.Terminal.mount(document.getElementById("term"));
+      window.Board.mount(document.getElementById("board"));
       loadPosts().then((list) => {
         const el = $("#latest");
         if (!el) return;
         const p = list[0];
-        el.innerHTML = `<h3><span class="hash">#</span> latest from the blog</h3>` + (p
-          ? `<a class="post-link" href="#/blog/${p.slug}"><b>${p.title}</b><span class="muted">${fmtDate(p.date)}</span><p>${p.summary || ""}</p></a>`
+        el.innerHTML = `<h3>Latest post</h3>` + (p
+          ? `<a class="feature-link" href="#/blog/${p.slug}"><b>${esc(p.title)}</b><p>${fmtDate(p.date)} · ${esc(p.summary || "")}</p></a>`
           : `<p class="muted">No posts yet.</p>`);
-      });
+      }).catch(() => {});
     },
-    admin() { window.Admin.mount(view); },
     about(sub) {
       if (sub === "cv") $("#cv-dl").addEventListener("click", (e) => window.CV.download(e.currentTarget));
     },
+    admin() { window.Admin.mount(view); },
     blog(slug) {
       if (slug) return showPost(slug);
       loadPosts().then((list) => {
@@ -152,16 +160,17 @@
         el.innerHTML = list.length ? list.map((p) => `
           <a class="card post-row" href="#/blog/${p.slug}">
             <span class="date">${fmtDate(p.date)}</span>
-            <div><h3>${p.title}</h3><p>${p.summary || ""}</p>
-            <div class="tags">${(p.tags || "").split(",").filter(Boolean).map((t) => `<span>${t.trim()}</span>`).join("")}</div></div>
+            <div><h3>${esc(p.title)}</h3><p>${esc(p.summary || "")}</p>
+            <div class="tags">${(p.tags || "").split(",").filter((t) => t.trim()).map((t) => `<span class="chip">${esc(t.trim())}</span>`).join("")}</div></div>
           </a>`).join("") : `<p class="muted">No posts yet.</p>`;
+        window.Fx.page("blog", el);
       }).catch(() => { $("#posts").innerHTML = offlineMsg(); });
     }
   };
 
   /* ---------------- blog loading ---------------- */
   let postCache = null;
-  window.App = { clearPosts: () => { postCache = null; }, loadPosts: () => loadPosts() };
+  window.App = { clearPosts: () => { postCache = null; } };
   async function loadPosts() {
     if (postCache) return postCache;
     const idx = await fetch("posts/index.json", { cache: "no-cache" }).then((r) => r.json());
@@ -178,17 +187,15 @@
     const el = $("#post");
     try {
       const p = (await loadPosts()).find((x) => x.slug === slug);
-      if (!p) { el.innerHTML = "<h2>404 — post not found</h2>"; return; }
+      if (!p) { el.innerHTML = "<h2>Post not found</h2>"; return; }
       document.title = `${p.title} — ${P.name}`;
-      el.innerHTML = `<div class="post-meta">${fmtDate(p.date)} · ${readTime(p.body)} min read</div>
-        <h1>${p.title}</h1>${window.MD.render(p.body)}`;
+      el.innerHTML = `<div class="post-meta">${fmtDate(p.date)} · ${readTime(p.body)} min read</div><h1>${esc(p.title)}</h1>${window.MD.render(p.body)}`;
     } catch { el.innerHTML = offlineMsg(); }
   }
 
   const offlineMsg = () => `<p class="muted">Couldn't load posts. If you opened the file directly, run a local server instead (see README).</p>`;
   const fmtDate = (d) => d ? new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "";
   const readTime = (s) => Math.max(1, Math.round(s.split(/\s+/).length / 200));
-  const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(16).padStart(7, "0").slice(0, 7);
 
   /* ---------------- router ---------------- */
   function parse() {
@@ -201,10 +208,10 @@
     const { name, sub } = parse();
     view.innerHTML = `<div class="page">${pages[name](sub)}</div>`;
     document.querySelectorAll("#menu a").forEach((a) => a.classList.toggle("on", a.dataset.route === name));
-    document.title = `${P.name} — ${name[0].toUpperCase() + name.slice(1)}`;
+    document.title = name === "home" ? P.name : `${name[0].toUpperCase() + name.slice(1)} — ${P.name}`;
     scrollTo(0, 0);
     after[name] && after[name](sub);
-    if (name !== "admin") window.Fx.page(name, view);
+    if (name !== "admin" && name !== "blog") window.Fx.page(name, view);
   }
 
   let first = true;
@@ -214,29 +221,14 @@
     window.Rain.play(render);
   }
 
-  /* ---------------- bits ---------------- */
-  function ticker() {
-    const items = [
-      ["ECONOMICS", "+4.20%"], ["PYTHON", "+3.10%"], ["JAVASCRIPT", "+2.60%"], ["PHP", "+1.40%"],
-      ["MYSQL", "+1.90%"], ["ENTREPRENEURSHIP", "+5.00%"], ["PAISAPATH", "+8.00%"], ["OLYMPIADS", "+2.25%"],
-      ["CURIOSITY", "+∞"], ["COMPOUNDING", "+12.0%"]
-    ];
-    const html = items.map(([k, v]) => `<span><b>${k}</b> <i class="${v.startsWith("-") ? "dn" : "up"}">${v.startsWith("-") ? "▼" : "▲"} ${v}</i></span>`).join("");
-    $("#ticker").innerHTML = html + html;
-  }
-
   /* ---------------- start ---------------- */
-  document.getElementById("brand-name").textContent = P.handle;
-  document.getElementById("foot-name").textContent = P.name;
-  document.getElementById("year").textContent = new Date().getFullYear();
+  $("#brand-name").textContent = P.name;
+  $("#foot-name").textContent = P.name;
+  $("#year").textContent = new Date().getFullYear();
   $("#burger").addEventListener("click", () => $("#menu").classList.toggle("open"));
-  ticker();
   window.Rain.init();
   window.Fx.init();
   addEventListener("hashchange", onRoute);
-
-  window.Boot.run().then(() => {
-    document.getElementById("site").hidden = false;
-    onRoute();
-  });
+  await window.Fx.intro();
+  onRoute();
 })();

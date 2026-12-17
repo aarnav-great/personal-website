@@ -299,7 +299,7 @@ window.Rain = (function () {
     }
     running = true;
     const curtain = document.getElementById("curtain");
-    const count = opts.count || Math.round(Math.min(90, 40 + W / 22));
+    const count = opts.count || Math.round(Math.min(55, 24 + W / 40));
     const useCurtain = opts.curtain !== false;
     const items = [];
     for (let i = 0; i < count; i++) {
@@ -308,7 +308,7 @@ window.Rain = (function () {
       items.push({
         sp, scale,
         x: Math.random() * W,
-        y: -120 - Math.random() * H * (opts.count ? 3 : 0.9),
+        y: -80 - Math.random() * H * (opts.count ? 3 : 0.45),
         vy: 2 + Math.random() * 3,
         vx: (Math.random() - 0.5) * 1.2,
         rot: Math.random() * Math.PI * 2,

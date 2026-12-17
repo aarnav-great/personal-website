@@ -70,7 +70,6 @@ window.Admin = (function () {
       F("name", "Name"), F("handle", "Short handle (nav bar)"), F("role", "Role line"), F("tagline", "Tagline"),
       F("location", "Location"), F("email", "Email"),
       F("links", "Links", "list", { title: (it) => it.label || "Link", blank: () => ({ label: "", url: "" }), fields: [F("label", "Label"), F("url", "URL")] }),
-      F("heroLines", "Home terminal lines (one per line)", "lines"),
       F("stats", "Home stats", "list", { title: (it) => `${it.value} · ${it.label}`, blank: () => ({ value: "0", label: "" }), fields: [F("value", "Number"), F("label", "Label")] }),
       F("focus", "Focus areas (home)", "list", { title: (it) => it.title || "Area", blank: () => ({ title: "", text: "" }), fields: [F("title", "Title"), F("text", "Text")] }),
       F("story", "About me (blank line between paragraphs)", "paras"),
@@ -131,7 +130,7 @@ window.Admin = (function () {
   };
 
   /* ---------------- screens ---------------- */
-  function render() { return `<section class="adm" id="adm"><p class="muted">loading admin…</p></section>`; }
+  function render() { return `<section class="adm" id="adm"><p class="muted">Loading admin…</p></section>`; }
 
   function mount() {
     root = document.getElementById("adm");
@@ -143,11 +142,11 @@ window.Admin = (function () {
   function draw() {
     if (!root || !document.body.contains(root)) return;
     if (!token) return drawLogin();
-    if (!state) { root.innerHTML = `<p class="muted">fetching content from GitHub…</p>`; return load(); }
+    if (!state) { root.innerHTML = `<p class="muted">Fetching content from GitHub…</p>`; return load(); }
     const t = TABS[tab];
     root.innerHTML = `
       <div class="adm-bar">
-        <h2><span class="hash">$</span> sudo admin</h2>
+        <h2>Admin</h2>
         <span class="muted">${REPO.owner}/${REPO.repo}</span>
         <button class="btn ghost" data-act="logout">Log out</button>
       </div>
@@ -161,7 +160,7 @@ window.Admin = (function () {
   function drawLogin(msg = "") {
     root.innerHTML = `
       <div class="adm-login card">
-        <h2><span class="hash">$</span> sudo admin</h2>
+        <h2>Admin</h2>
         <p>Only the site owner can sign in. Paste your GitHub access token for <b>${REPO.owner}/${REPO.repo}</b>.</p>
         <label class="adm-f"><span>GitHub token</span><input type="password" id="adm-token" placeholder="github_pat_…" autocomplete="off"></label>
         <label class="adm-check"><input type="checkbox" id="adm-remember"> Remember on this device</label>

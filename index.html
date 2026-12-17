@@ -5,46 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Aarnav Kejriwal</title>
   <meta name="description" content="Aarnav Kejriwal — student, builder and founder of PaisaPath Foundation. Economics, finance and code." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>₹</text></svg>" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    // Set the theme before paint: saved choice, else the system setting.
+    (function () {
+      var t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='29' fill='%23ffd75e' stroke='%2316181d' stroke-width='4'/><text x='32' y='43' font-family='Arial' font-weight='700' font-size='30' text-anchor='middle' fill='%2316181d'>₹</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Inter:wght@400;600;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <!-- 1. Boot terminal (shown before the site) -->
-  <div id="boot" aria-live="polite">
-    <div class="boot-win">
-      <div class="boot-bar"><span></span><span></span><span></span><em>rupee-os — tty1</em></div>
-      <pre id="boot-log"></pre>
-    </div>
-    <button id="boot-skip">press any key to skip ⏎</button>
+  <!-- Intro: a coin flips in with the monogram (about one second) -->
+  <div id="intro" aria-hidden="true">
+    <div class="intro-coin"><span>AK</span></div>
   </div>
 
-  <!-- 2. Rupee rain transition layer -->
+  <!-- Rupee rain page transition -->
   <canvas id="rain" aria-hidden="true"></canvas>
   <div id="curtain" aria-hidden="true"></div>
 
-  <!-- 3. Site -->
-  <div id="site" hidden>
-    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker"></div></div>
-    <header class="nav">
-      <a href="#/home" class="brand"><span class="prompt">~$</span> <span id="brand-name">you</span><span class="cursor">_</span></a>
-      <button class="burger" id="burger" aria-label="Menu">☰</button>
-      <nav id="menu">
-        <a href="#/home" data-route="home">home</a>
-        <a href="#/about" data-route="about">about</a>
-        <a href="#/projects" data-route="projects">projects</a>
-        <a href="#/achievements" data-route="achievements">achievements</a>
-        <a href="#/blog" data-route="blog">blog</a>
-      </nav>
-    </header>
-    <main id="view"></main>
-    <footer class="foot">
-      <span>© <span id="year"></span> <span id="foot-name"></span></span>
-      <span class="muted">built with HTML, CSS &amp; compounding interest · note images © RBI, <a href="https://www.data.gov.in/Godl" target="_blank" rel="noopener">GODL-India</a></span>
-    </footer>
-  </div>
+  <header class="nav">
+    <a href="#/home" class="brand"><span class="brand-coin">₹</span><span id="brand-name"></span></a>
+    <nav id="menu">
+      <a href="#/home" data-route="home">Home</a>
+      <a href="#/about" data-route="about">About</a>
+      <a href="#/projects" data-route="projects">Projects</a>
+      <a href="#/achievements" data-route="achievements">Achievements</a>
+      <a href="#/blog" data-route="blog">Blog</a>
+    </nav>
+    <div class="nav-tools">
+      <button class="icon-btn" id="theme" aria-label="Switch light or dark mode" title="Light / dark">
+        <svg class="sun" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>
+        <svg class="moon" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <button class="icon-btn burger" id="burger" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <footer class="foot">
+    <span>© <span id="year"></span> <span id="foot-name"></span></span>
+    <span class="muted">Note images © RBI, <a href="https://www.data.gov.in/Godl" target="_blank" rel="noopener">GODL-India</a> · <a href="#/admin" class="admin-link" title="Admin">🔒</a></span>
+  </footer>
 
   <!-- PDF libraries (used only for the CV download) -->
   <script defer src="js/vendor/html2canvas.min.js"></script>
@@ -52,10 +60,9 @@
 
   <script src="js/markdown.js"></script>
   <script src="js/rain.js"></script>
-  <script src="js/boot.js"></script>
   <script src="js/cv.js"></script>
   <script src="js/fx.js"></script>
-  <script src="js/terminal.js"></script>
+  <script src="js/board.js"></script>
   <script src="js/admin.js"></script>
   <script src="js/app.js"></script>
 </body>
