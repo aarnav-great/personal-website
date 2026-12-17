@@ -53,14 +53,16 @@
     },
 
     about(sub) {
-      const cv = sub === "cv";
+      // The CV is private: only shown when logged in to the admin.
+      const owner = !!(window.Admin && window.Admin.isOwner());
+      const cv = sub === "cv" && owner;
       return `
       <section class="page-head">
         <h2>${cv ? "My <span class=\"hl\">CV</span>" : "About <span class=\"hl\">me</span>"}</h2>
-        <div class="toggle" role="tablist">
+        ${owner ? `<div class="toggle" role="tablist">
           <a href="#/about" class="${cv ? "" : "on"}" role="tab">Story</a>
-          <a href="#/about/cv" class="${cv ? "on" : ""}" role="tab">CV</a>
-        </div>
+          <a href="#/about/cv" class="${cv ? "on" : ""}" role="tab">CV 🔒</a>
+        </div>` : ""}
       </section>
       ${cv ? `
         <div class="cv-actions">
@@ -150,7 +152,8 @@
       }).catch(() => {});
     },
     about(sub) {
-      if (sub === "cv") $("#cv-dl").addEventListener("click", (e) => window.CV.download(e.currentTarget));
+      const dl = $("#cv-dl");
+      if (dl) dl.addEventListener("click", (e) => window.CV.download(e.currentTarget));
     },
     admin(sub) { window.Admin.mount(sub); },
     blog(slug) {

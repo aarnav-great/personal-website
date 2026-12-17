@@ -14,7 +14,7 @@ window.Board = (function () {
         <div class="el el-founder" data-label="Card"><small>${role.title}</small><b>${role.org}</b></div>
         <div class="el el-chart" data-label="Chart"><small>Savings ↑</small>
           <div class="bars"><i style="--h:28%"></i><i style="--h:42%"></i><i style="--h:38%"></i><i style="--h:62%"></i><i style="--h:88%"></i></div></div>
-        <a class="el el-btn" href="#/about/cv" data-label="Button">View my CV →</a>
+        <a class="el el-btn" href="#/projects" data-label="Button">See my work →</a>
         <div class="el el-coin" data-label="Sticker">₹</div>
         <div class="el el-note" data-label="Note"><b>${edu.title}${edu.org ? " · " + edu.org.split("·")[0].trim() : ""}</b>${P.location || ""}</div>
         <svg class="el el-pen" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M3 25 C 18 25, 22 12, 34 16 S 52 26, 62 14 S 82 4, 97 5"/></svg>
