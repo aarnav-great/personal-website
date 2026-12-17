@@ -4,7 +4,7 @@ A techy + economic themed personal site. Plain HTML/CSS/JS: no build step, no fr
 
 **Features**
 - Clean, cartoon-style design with **light and dark mode** (follows the system, toggle in the nav)
-- Home hero: a cartoony credit card that shakes and bursts into coins, notes and interest icons; coins fly into the nav ₹ logo, icons land in "What I'm into". Tap it to replay.
+- Home "design board": a cursor draws and drags vector pieces (cards, chart, CV button, ₹ coin, note) into place; visitors can drag them too
 - **Rupee rain** between pages using real RBI specimen note photos
 - Pages: **Home · About (Story / CV) · Projects · Achievements · Blog**
 - **Download CV** as PDF, with a camera-snap animation
@@ -54,7 +54,7 @@ js/rain.js          rupee rain transition
 js/cv.js            CV sheet, screenshot animation, PDF export
 js/app.js           router + pages
 js/fx.js            theme toggle, intro, scroll reveals, easter egg
-js/vault.js         the bursting credit-card animation on Home
+js/board.js         the animated design board on Home
 js/markdown.js      tiny Markdown renderer for posts
 js/vendor/          html2canvas + jsPDF (bundled, MIT)
 posts/              blog posts + index.json
