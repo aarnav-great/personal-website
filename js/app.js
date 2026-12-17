@@ -52,25 +52,9 @@
       </section>`;
     },
 
-    about(sub) {
-      // The CV is private: only shown when logged in to the admin.
-      const owner = !!(window.Admin && window.Admin.isOwner());
-      const cv = sub === "cv" && owner;
+    about() {
       return `
-      <section class="page-head">
-        <h2>${cv ? "My <span class=\"hl\">CV</span>" : "About <span class=\"hl\">me</span>"}</h2>
-        ${owner ? `<div class="toggle" role="tablist">
-          <a href="#/about" class="${cv ? "" : "on"}" role="tab">Story</a>
-          <a href="#/about/cv" class="${cv ? "on" : ""}" role="tab">CV 🔒</a>
-        </div>` : ""}
-      </section>
-      ${cv ? `
-        <div class="cv-actions">
-          <span class="muted">A one-page résumé, ready to download.</span>
-          <button class="btn" id="cv-dl">⬇ Download PDF</button>
-        </div>
-        <div class="cv-frame"><i></i><i></i><i></i><i></i>${window.CV.sheet()}</div>
-      ` : `
+      <section class="page-head"><h2>About <span class="hl">me</span></h2></section>
         <div class="about-grid">
           <div class="card story">${(P.story || []).map((s) => `<p>${s}</p>`).join("")}</div>
           <div class="card">
@@ -81,7 +65,7 @@
             <div class="links">${(P.links || []).map((l) => `<a class="chip" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("")}
               ${P.email ? `<a class="chip" href="mailto:${esc(P.email)}">Email ↗</a>` : ""}</div>
           </div>
-        </div>`}`;
+        </div>`;
     },
 
     projects() {
@@ -150,10 +134,6 @@
           ? `<a class="feature-link" href="#/blog/${p.slug}"><b>${esc(p.title)}</b><p>${fmtDate(p.date)} · ${esc(p.summary || "")}</p></a>`
           : `<p class="muted">No posts yet.</p>`);
       }).catch(() => {});
-    },
-    about(sub) {
-      const dl = $("#cv-dl");
-      if (dl) dl.addEventListener("click", (e) => window.CV.download(e.currentTarget));
     },
     admin(sub) { window.Admin.mount(sub); },
     blog(slug) {

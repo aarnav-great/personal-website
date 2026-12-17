@@ -11,7 +11,3 @@ published under the **Government Open Data License – India (GODL-India)**, obt
 
 ₹100 and ₹200 are drawn in code (no photo used). Images are reduced to 320px wide for animation only and carry RBI specimen serials (000 000000).
 They are not reproductions of currency for any other purpose (see Bharatiya Nyaya Sanhita, 2023, s. 182).
-
-## Libraries
-- html2canvas — MIT License
-- jsPDF — MIT License

@@ -73,21 +73,11 @@ window.Admin = (function () {
       F("stats", "Home stats", "list", { title: (it) => `${it.value} · ${it.label}`, blank: () => ({ value: "0", label: "" }), fields: [F("value", "Number"), F("label", "Label")] }),
       F("focus", "Focus areas (home)", "list", { title: (it) => it.title || "Area", blank: () => ({ title: "", text: "" }), fields: [F("title", "Title"), F("text", "Text")] }),
       F("story", "About me (blank line between paragraphs)", "paras"),
-      F("facts", "Quick facts (about)", "list", { title: (it) => it.label || "Fact", blank: () => ({ label: "", value: "" }), fields: [F("label", "Label"), F("value", "Value")] })
+      F("facts", "Quick facts (about)", "list", { title: (it) => it.label || "Fact", blank: () => ({ label: "", value: "" }), fields: [F("label", "Label"), F("value", "Value")] }),
+      F("experience", "Home board: role card (first item is shown)", "list", { title: (it) => `${it.title} · ${it.org}`, blank: () => ({ title: "", org: "" }), fields: [F("title", "Role"), F("org", "Organisation")] }),
+      F("education", "Home board: school note (first item is shown)", "list", { title: (it) => it.title, blank: () => ({ title: "", org: "" }), fields: [F("title", "Class"), F("org", "Board / city")] })
     ] },
-    settings: { label: "🔑 Password" },
-    cv: { label: "CV", fields: [
-      F("summary", "Profile summary", "textarea"),
-      F("experienceTitle", "Experience section heading"),
-      F("experience", "Experience / initiatives", "list", {
-        title: (it) => `${it.title} · ${it.org}`, blank: () => ({ title: "", org: "", period: "", points: [] }),
-        fields: [F("title", "Role"), F("org", "Organisation"), F("period", "Period"), F("points", "Bullet points (one per line)", "lines")]
-      }),
-      F("education", "Education", "list", { title: (it) => it.title, blank: () => ({ title: "", org: "", period: "" }), fields: [F("title", "Qualification"), F("org", "School / board"), F("period", "Year")] }),
-      F("skills", "Skills", "list", { title: (it) => it.group, blank: () => ({ group: "", items: [] }), fields: [F("group", "Group"), F("items", "Items (comma separated)", "tags")] }),
-      F("languages", "Languages (comma separated)", "tags"),
-      F("phone", "Phone (leave empty to hide)")
-    ] }
+    settings: { label: "🔑 Password" }
   };
 
   /* ---------------- path helpers ---------------- */

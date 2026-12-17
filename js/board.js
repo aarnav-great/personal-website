@@ -181,7 +181,7 @@ window.Board = (function () {
     const end = () => { if (drag) { drag.el.classList.remove("dragging"); board.dataset.moved = drag.moved ? "1" : ""; drag = null; } };
     board.addEventListener("pointerup", end);
     board.addEventListener("pointercancel", end);
-    // A drag on the CV button should not count as a click.
+    // A drag on the button should not count as a click.
     board.addEventListener("click", (e) => { if (board.dataset.moved) { e.preventDefault(); board.dataset.moved = ""; } }, true);
   }
 

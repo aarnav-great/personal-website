@@ -4,16 +4,15 @@ A techy + economic themed personal site. Plain HTML/CSS/JS: no build step, no fr
 
 **Features**
 - Clean, cartoon-style design with **light and dark mode** (follows the system, toggle in the nav)
-- Home "design board": a cursor draws and drags vector pieces (cards, chart, CV button, ₹ coin, note) into place; visitors can drag them too
+- Home "design board": a cursor draws and drags vector pieces (cards, chart, button, ₹ coin, note) into place; visitors can drag them too
 - **Rupee rain** between pages using real RBI specimen note photos
-- Pages: **Home · About (Story / CV) · Projects · Achievements · Blog**
-- **Download CV** as PDF, with a camera-snap animation
+- Pages: **Home · About · Projects · Achievements · Blog**
 - **Admin page** to edit everything (below)
 - Respects `prefers-reduced-motion`
 
 ## Editing the site: the admin page
 Go to **`yourdomain/#/admin`** (or click **Admin** in the footer).
-From there you can edit **Projects, Achievements, Blog posts, Profile and CV**, then press **Save & publish**.
+From there you can edit **Projects, Achievements, Blog posts, and Profile**, then press **Save & publish**.
 Changes are saved straight into this repo and the site updates in about a minute after your host redeploys.
 
 **Login (one time):** create a GitHub *fine-grained token*:
@@ -51,11 +50,9 @@ css/style.css       all styles
 content.json        ← all site content (edited by the admin page)
 js/admin.js         admin panel (GitHub login, editors, publish)
 js/rain.js          rupee rain transition
-js/cv.js            CV sheet, screenshot animation, PDF export
 js/app.js           router + pages
 js/fx.js            theme toggle, intro, scroll reveals, easter egg
 js/board.js         the animated design board on Home
 js/markdown.js      tiny Markdown renderer for posts
-js/vendor/          html2canvas + jsPDF (bundled, MIT)
 posts/              blog posts + index.json
 ```

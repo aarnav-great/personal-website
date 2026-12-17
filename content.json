@@ -6,7 +6,6 @@
   "photo": "assets/me.jpg",
   "location": "Surat, India",
   "email": "aarnkej@gmail.com",
-  "phone": "",
   "links": [
     {
       "label": "LinkedIn",
@@ -63,55 +62,17 @@
       "value": "Python · JavaScript · PHP · MySQL"
     }
   ],
-  "summary": "Class 10 CBSE student and founder of PaisaPath Foundation, a financial literacy initiative for students. Combines an interest in economics and entrepreneurship with hands-on programming in Python, JavaScript, PHP and MySQL.",
-  "experienceTitle": "Initiatives & Leadership",
   "experience": [
     {
       "title": "Founder",
-      "org": "PaisaPath Foundation",
-      "period": "Present",
-      "points": [
-        "Started a financial literacy initiative that helps students understand saving, budgeting and investing.",
-        "Create and share learning content on Instagram (@paisapath_foundation)."
-      ]
+      "org": "PaisaPath Foundation"
     }
   ],
   "education": [
     {
       "title": "Class 10",
-      "org": "CBSE · Surat",
-      "period": "2026 – 27"
+      "org": "CBSE · Surat"
     }
-  ],
-  "skills": [
-    {
-      "group": "Programming",
-      "items": [
-        "Python",
-        "HTML / CSS / JavaScript",
-        "PHP",
-        "MySQL"
-      ]
-    },
-    {
-      "group": "Tools",
-      "items": [
-        "Excel / Google Sheets",
-        "AI tools (ChatGPT, Claude)"
-      ]
-    },
-    {
-      "group": "Interests",
-      "items": [
-        "Economics & finance",
-        "Entrepreneurship",
-        "Olympiads & competitions"
-      ]
-    }
-  ],
-  "languages": [
-    "English",
-    "Hindi"
   ],
   "projects": [
     {
