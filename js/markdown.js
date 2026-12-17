@@ -3,12 +3,18 @@ window.MD = (function () {
   const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
   function inline(s) {
+    // Backslash-escaped characters (e.g. \*) are shown as-is, not treated as formatting.
+    s = s.replace(/\\([\\`*_{}\[\]()#+\-.!>~|])/g, (m, c) => "\u0001" + c.charCodeAt(0) + "\u0002");
     return esc(s)
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img alt="$1" src="$2" loading="lazy">')
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>");
+      .replace(/__([^_]+)__/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*]+)\*/g, "$1<em>$2</em>")
+      .replace(/(^|\W)_([^_]+)_(?=\W|$)/g, "$1<em>$2</em>")
+      .replace(/~~([^~]+)~~/g, "<del>$1</del>")
+      .replace(/\u0001(\d+)\u0002/g, (m, n) => esc(String.fromCharCode(+n)));
   }
 
   /** Split "---\nkey: value\n---" front matter from the body. */
@@ -16,10 +22,20 @@ window.MD = (function () {
     const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
     const meta = {};
     if (!m) return { meta, body: src };
-    m[1].split(/\r?\n/).forEach((line) => {
-      const i = line.indexOf(":");
-      if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim().replace(/^["']|["']$/g, "");
-    });
+    // Small YAML subset: "key: value", quoted values, and folded/literal blocks (">-", "|").
+    const lines = m[1].split(/\r?\n/);
+    for (let n = 0; n < lines.length; n++) {
+      const mm = lines[n].match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+      if (!mm) continue;
+      let v = mm[2].trim();
+      const more = [];
+      while (n + 1 < lines.length && /^\s+\S/.test(lines[n + 1])) more.push(lines[++n].trim());
+      if (/^[>|][+-]?$/.test(v)) v = more.join(v[0] === "|" ? "\n" : " ");
+      else if (more.length) v = [v, ...more].join(" ");
+      if (/^'.*'$/s.test(v)) v = v.slice(1, -1).replace(/''/g, "'");
+      else if (/^".*"$/s.test(v)) v = v.slice(1, -1).replace(/\\"/g, '"').replace(/\\n/g, "\n").replace(/\\\\/g, "\\");
+      meta[mm[1]] = v;
+    }
     return { meta, body: src.slice(m[0].length) };
   }
 

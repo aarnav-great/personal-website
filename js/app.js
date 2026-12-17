@@ -157,12 +157,18 @@
   window.App = { clearPosts: () => { postCache = null; } };
   async function loadPosts() {
     if (postCache) return postCache;
-    const idx = await fetch("posts/index.json", { cache: "no-cache" }).then((r) => r.json());
-    const list = await Promise.all(idx.map(async (slug) => {
-      const src = await fetch(`posts/${slug}.md`, { cache: "no-cache" }).then((r) => r.text());
-      const { meta, body } = window.MD.frontMatter(src);
+    // Posts are listed in posts/index.json (kept by the admin page). Posts added another way,
+    // e.g. with Pages CMS, are found by asking GitHub which .md files are in posts/.
+    const fromIndex = fetch("posts/index.json", { cache: "no-cache" }).then((r) => r.json()).catch(() => []);
+    const fromRepo = fetch("https://api.github.com/repos/aarnav-great/personal-website/contents/posts?ref=main")
+      .then((r) => (r.ok ? r.json() : [])).then((files) => files.filter((f) => /\.md$/.test(f.name)).map((f) => f.name.replace(/\.md$/, ""))).catch(() => []);
+    const slugs = [...new Set([...(await fromIndex), ...(await fromRepo)])];
+    const list = (await Promise.all(slugs.map(async (slug) => {
+      const r = await fetch(`posts/${slug}.md`, { cache: "no-cache" }).catch(() => null);
+      if (!r || !r.ok) return null; // not published yet
+      const { meta, body } = window.MD.frontMatter(await r.text());
       return { slug, body, ...meta };
-    }));
+    }))).filter(Boolean);
     list.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     return (postCache = list);
   }

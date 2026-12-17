@@ -10,7 +10,17 @@ A techy + economic themed personal site. Plain HTML/CSS/JS: no build step, no fr
 - **Admin page** to edit everything (below)
 - Respects `prefers-reduced-motion`
 
-## Editing the site: the admin page
+## Easiest way to edit: Pages CMS (no token)
+1. Go to **https://app.pagescms.org** and choose **Sign in with GitHub** (your normal GitHub login).
+2. When asked, **install the Pages CMS GitHub App** and give it access to `personal-website` only.
+3. Open `aarnav-great/personal-website`. You'll see:
+   - **Blog posts**: **New post** to write one (title, date, tags, summary, post). Save = published.
+   - **Site content**: achievements, projects, profile, links, About text, photo.
+4. Press **Save**. The site updates in about a minute.
+
+Works on your phone too. Settings for it live in `.pages.yml`.
+
+## Other way: the built-in admin page
 Go to **`yourdomain/#/admin`** (or click **Admin** in the footer).
 From there you can edit **Projects, Achievements, Blog posts, and Profile**, then press **Save & publish**.
 Changes are saved straight into this repo and the site updates in about a minute after your host redeploys.
