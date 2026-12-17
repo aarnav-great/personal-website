@@ -5,7 +5,7 @@ tags: intro
 summary: Who I am, why this site exists, and what I'll write about.
 ---
 
-Hi, I'm **Aarnav**, a Class 10 student from Surat.
+Hi, I'm **Aarnav**, a student.
 
 I'm interested in how money works and in writing code, and this site is where the two meet.
 
@@ -14,7 +14,7 @@ I'm interested in how money works and in writing code, and this site is where th
 - **Money basics**: saving, budgeting and investing, explained simply
 - **Economics** in everyday news
 - **Code**: things I build with Python, JavaScript and PHP
-- **PaisaPath Foundation**: what we're learning while teaching financial literacy to students
+- **PaisaPath**: what we're learning while teaching financial literacy to students
 
 > The best time to learn about money is before you have much of it.
 

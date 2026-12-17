@@ -6,7 +6,7 @@ window.Board = (function () {
   const EASE = "cubic-bezier(.5, 0, .25, 1)";
 
   function markup(P) {
-    const role = (P.experience && P.experience[0]) || { title: "Founder", org: "PaisaPath Foundation" };
+    const role = (P.experience && P.experience[0]) || { title: "Founder", org: "PaisaPath" };
     const edu = (P.education && P.education[0]) || { title: "Student", org: "" };
     return `
       <div class="board" id="board" role="img" aria-label="Animated illustration: a cursor arranges cards about ${P.name}">
@@ -16,7 +16,7 @@ window.Board = (function () {
           <div class="bars"><i style="--h:28%"></i><i style="--h:42%"></i><i style="--h:38%"></i><i style="--h:62%"></i><i style="--h:88%"></i></div></div>
         <a class="el el-btn" href="#/projects" data-label="Button">See my work →</a>
         <div class="el el-coin" data-label="Sticker">₹</div>
-        <div class="el el-note" data-label="Note"><b>${edu.title}${edu.org ? " · " + edu.org.split("·")[0].trim() : ""}</b>${P.location || ""}</div>
+        <div class="el el-note" data-label="Note"><b>${edu.title}</b>${edu.org || ""}</div>
         <svg class="el el-pen" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M3 25 C 18 25, 22 12, 34 16 S 52 26, 62 14 S 82 4, 97 5"/></svg>
         <div class="marquee"></div>
         <div class="sel"><b></b><b></b><b></b><b></b><em></em></div>

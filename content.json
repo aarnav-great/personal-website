@@ -1,10 +1,9 @@
 {
   "name": "Aarnav Kejriwal",
   "handle": "aarnav",
-  "role": "Student · Builder · Founder, PaisaPath Foundation",
+  "role": "Student · Builder · Founder, PaisaPath",
   "tagline": "Balance sheets to bash scripts.",
   "photo": "assets/me.jpg",
-  "location": "Surat, India",
   "email": "aarnkej@gmail.com",
   "links": [
     {
@@ -32,7 +31,7 @@
     },
     {
       "title": "Entrepreneurship",
-      "text": "turning ideas into initiatives, starting with PaisaPath Foundation"
+      "text": "turning ideas into initiatives, starting with PaisaPath"
     },
     {
       "title": "Competitions",
@@ -40,22 +39,18 @@
     }
   ],
   "story": [
-    "I'm Aarnav, a Class 10 CBSE student from Surat who sits at the meeting point of <b>economics</b> and <b>technology</b>.",
-    "I founded <b>PaisaPath Foundation</b> to make financial literacy simple for students: what money is, how to save it, and how to make it grow.",
+    "I'm Aarnav, a student who sits at the meeting point of <b>economics</b> and <b>technology</b>.",
+    "I founded <b>PaisaPath</b> to make financial literacy simple for students: what money is, how to save it, and how to make it grow.",
     "When I'm not studying, I'm writing code, reading about markets and businesses, or preparing for the next competition."
   ],
   "facts": [
     {
-      "label": "Grade",
-      "value": "Class 10, CBSE"
-    },
-    {
-      "label": "Based in",
-      "value": "Surat, Gujarat"
-    },
-    {
       "label": "Building",
-      "value": "PaisaPath Foundation"
+      "value": "PaisaPath"
+    },
+    {
+      "label": "Into",
+      "value": "Economics · Finance · Code"
     },
     {
       "label": "Stack",
@@ -65,18 +60,18 @@
   "experience": [
     {
       "title": "Founder",
-      "org": "PaisaPath Foundation"
+      "org": "PaisaPath"
     }
   ],
   "education": [
     {
-      "title": "Class 10",
-      "org": "CBSE · Surat"
+      "title": "Student",
+      "org": "Economics × Code"
     }
   ],
   "projects": [
     {
-      "name": "PaisaPath Foundation",
+      "name": "PaisaPath",
       "desc": "A financial literacy initiative for students: simple lessons on saving, budgeting and investing.",
       "tags": [
         "Finance",
@@ -89,7 +84,7 @@
   "achievements": [
     {
       "year": "Ongoing",
-      "title": "Founded PaisaPath Foundation",
+      "title": "Founded PaisaPath",
       "detail": "Started a financial literacy initiative for students."
     }
   ]

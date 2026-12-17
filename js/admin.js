@@ -68,14 +68,14 @@ window.Admin = (function () {
     blog: { label: "Blog" },
     profile: { label: "Profile", fields: [
       F("name", "Name"), F("handle", "Short handle (nav bar)"), F("role", "Role line"), F("tagline", "Tagline"), F("photo", "Photo (path in the repo, e.g. assets/me.jpg)"),
-      F("location", "Location"), F("email", "Email"),
+      F("email", "Email"),
       F("links", "Links", "list", { title: (it) => it.label || "Link", blank: () => ({ label: "", url: "" }), fields: [F("label", "Label"), F("url", "URL")] }),
       F("stats", "Home stats", "list", { title: (it) => `${it.value} · ${it.label}`, blank: () => ({ value: "0", label: "" }), fields: [F("value", "Number"), F("label", "Label")] }),
       F("focus", "Focus areas (home)", "list", { title: (it) => it.title || "Area", blank: () => ({ title: "", text: "" }), fields: [F("title", "Title"), F("text", "Text")] }),
       F("story", "About me (blank line between paragraphs)", "paras"),
       F("facts", "Quick facts (about)", "list", { title: (it) => it.label || "Fact", blank: () => ({ label: "", value: "" }), fields: [F("label", "Label"), F("value", "Value")] }),
       F("experience", "Home board: role card (first item is shown)", "list", { title: (it) => `${it.title} · ${it.org}`, blank: () => ({ title: "", org: "" }), fields: [F("title", "Role"), F("org", "Organisation")] }),
-      F("education", "Home board: school note (first item is shown)", "list", { title: (it) => it.title, blank: () => ({ title: "", org: "" }), fields: [F("title", "Class"), F("org", "Board / city")] })
+      F("education", "Home board: note (first item is shown)", "list", { title: (it) => it.title, blank: () => ({ title: "", org: "" }), fields: [F("title", "Heading"), F("org", "Second line")] })
     ] },
     settings: { label: "🔑 Password" }
   };
