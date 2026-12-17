@@ -26,8 +26,7 @@
   const pages = {
     home() {
       return `
-      <section class="hero">
-        <div>
+      ${window.Vault.markup(P, `<div class="hero-copy">
           <span class="hello">${P.photo ? `<img class="avatar-sm" src="${esc(P.photo)}" alt="">` : ""}<span class="wave">👋</span> Hi, I'm ${esc(P.name.split(" ")[0])}</span>
           <h1>${esc(P.name)}</h1>
           <p class="role">${esc(P.role)}</p>
@@ -36,9 +35,7 @@
             <a class="btn" href="#/about">About me →</a>
             <a class="btn ghost" href="#/projects">See projects</a>
           </div>
-        </div>
-        ${window.Board.markup(P)}
-      </section>
+        </div>`)}
       ${(P.stats || []).length ? `<section class="stats">
         ${(P.stats || []).map((s) => `<div class="stat"><b data-count="${esc(s.value)}">${/^\d/.test(s.value) ? "0" : esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}
       </section>` : ""}
@@ -141,7 +138,7 @@
   /* ---------------- after-render hooks ---------------- */
   const after = {
     home() {
-      window.Board.mount(document.getElementById("board"));
+      window.Vault.mount(document.getElementById("vault"));
       loadPosts().then((list) => {
         const el = $("#latest");
         if (!el) return;
