@@ -24,9 +24,12 @@ window.CV = (function () {
     return `
       <article class="cv-sheet" id="cv-sheet">
         <header class="cv-head">
-          <div>
+          <div class="cv-id">
+            ${p.photo ? `<img class="cv-photo" src="${p.photo}" alt="">` : ""}
+            <div>
             <h2>${p.name}</h2>
             <div class="cv-role">${p.role}</div>
+          </div>
           </div>
           <div class="cv-contact">
             ${[p.email, p.phone, p.location].filter(Boolean).map((x) => `<div>${x}</div>`).join("")}

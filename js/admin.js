@@ -67,7 +67,7 @@ window.Admin = (function () {
       })] },
     blog: { label: "Blog" },
     profile: { label: "Profile", fields: [
-      F("name", "Name"), F("handle", "Short handle (nav bar)"), F("role", "Role line"), F("tagline", "Tagline"),
+      F("name", "Name"), F("handle", "Short handle (nav bar)"), F("role", "Role line"), F("tagline", "Tagline"), F("photo", "Photo (path in the repo, e.g. assets/me.jpg)"),
       F("location", "Location"), F("email", "Email"),
       F("links", "Links", "list", { title: (it) => it.label || "Link", blank: () => ({ label: "", url: "" }), fields: [F("label", "Label"), F("url", "URL")] }),
       F("stats", "Home stats", "list", { title: (it) => `${it.value} · ${it.label}`, blank: () => ({ value: "0", label: "" }), fields: [F("value", "Number"), F("label", "Label")] }),
@@ -75,6 +75,7 @@ window.Admin = (function () {
       F("story", "About me (blank line between paragraphs)", "paras"),
       F("facts", "Quick facts (about)", "list", { title: (it) => it.label || "Fact", blank: () => ({ label: "", value: "" }), fields: [F("label", "Label"), F("value", "Value")] })
     ] },
+    settings: { label: "🔑 Password" },
     cv: { label: "CV", fields: [
       F("summary", "Profile summary", "textarea"),
       F("experienceTitle", "Experience section heading"),
@@ -129,14 +130,60 @@ window.Admin = (function () {
     return def;
   };
 
+  /* ---------------- password login (token encrypted with a password) ----------------
+     admin-lock.json holds the GitHub token encrypted with AES-GCM; the key comes from the
+     password via PBKDF2 (600,000 rounds). Without the password the file is useless. */
+  const LOCK = "admin-lock.json";
+  const te = new TextEncoder();
+  const toB64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function keyFrom(pw, salt, iter) {
+    const base = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+  }
+  async function lockToken(pw, tok) {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 600000;
+    const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await keyFrom(pw, salt, iter), te.encode(tok));
+    return { v: 1, iter, salt: toB64(salt), iv: toB64(iv), data: toB64(data) };
+  }
+  async function unlockToken(pw, lock) {
+    const key = await keyFrom(pw, fromB64(lock.salt), lock.iter);
+    return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(lock.iv) }, key, fromB64(lock.data)));
+  }
+  let lockFile;
+  async function getLock() {
+    if (lockFile !== undefined) return lockFile;
+    try { const r = await fetch(LOCK, { cache: "no-cache" }); lockFile = r.ok ? await r.json() : null; } catch { lockFile = null; }
+    return lockFile;
+  }
+
   /* ---------------- screens ---------------- */
+  let intent = null;
   function render() { return `<section class="adm" id="adm"><p class="muted">Loading admin…</p></section>`; }
 
-  function mount() {
+  function mount(sub) {
     root = document.getElementById("adm");
     root.addEventListener("input", onInput);
     root.addEventListener("click", onClick);
+    intent = sub || null;
+    if (state) applyIntent();
     draw();
+  }
+
+  // Quick-add links (#/admin/new-post, #/admin/new-achievement) open the right form.
+  function applyIntent() {
+    if (intent === "new-achievement") {
+      tab = "achievements";
+      const fresh = TABS.achievements.fields[0].blank();
+      Object.defineProperty(fresh, "__open", { value: true, enumerable: false });
+      (state.achievements = state.achievements || []).unshift(fresh);
+      dirty = true;
+    } else if (intent === "new-post") {
+      tab = "blog";
+      const start = () => { editing = { slug: null, title: "", date: new Date().toISOString().slice(0, 10), tags: "", summary: "", body: "", isNew: true }; draw(); };
+      posts ? start() : loadPosts().then(start);
+    }
+    intent = null;
   }
 
   function draw() {
@@ -144,56 +191,120 @@ window.Admin = (function () {
     if (!token) return drawLogin();
     if (!state) { root.innerHTML = `<p class="muted">Fetching content from GitHub…</p>`; return load(); }
     const t = TABS[tab];
+    const body = tab === "blog" ? blogHTML() : tab === "settings" ? settingsHTML() : t.fields.map((f) => fieldHTML(f, [f.key])).join("");
     root.innerHTML = `
       <div class="adm-bar">
         <h2>Admin</h2>
-        <span class="muted">${REPO.owner}/${REPO.repo}</span>
         <button class="btn ghost" data-act="logout">Log out</button>
       </div>
-      <nav class="adm-tabs">${Object.entries(TABS).map(([k, v]) => `<button data-act="tab" data-tab="${k}" class="${k === tab ? "on" : ""}">${v.label}</button>`).join("")}</nav>
-      <div class="adm-body">${tab === "blog" ? blogHTML() : t.fields.map((f) => fieldHTML(f, [f.key])).join("")}</div>
-      ${tab === "blog" ? "" : `<div class="adm-save"><span id="adm-status" class="muted">${dirty ? "● Unsaved changes" : "All changes saved"}</span>
+      <nav class="adm-tabs">${Object.entries(TABS).sort((a, b) => (a[0] === "settings") - (b[0] === "settings")).map(([k, v]) => `<button data-act="tab" data-tab="${k}" class="${k === tab ? "on" : ""}">${v.label}</button>`).join("")}</nav>
+      <div class="adm-body">${body}</div>
+      ${tab === "blog" || tab === "settings" ? "" : `<div class="adm-save"><span id="adm-status" class="muted">${dirty ? "● Unsaved changes" : "All changes saved"}</span>
         <button class="btn" data-act="save" ${dirty ? "" : "disabled"}>Save &amp; publish</button></div>`}`;
     if (tab === "blog" && editing) updatePreview();
   }
 
-  function drawLogin(msg = "") {
+  async function drawLogin(msg = "", forceToken = false) {
+    const lock = await getLock();
+    const usePw = lock && !forceToken;
     root.innerHTML = `
       <div class="adm-login card">
         <h2>Admin</h2>
-        <p>Only the site owner can sign in. Paste your GitHub access token for <b>${REPO.owner}/${REPO.repo}</b>.</p>
-        <label class="adm-f"><span>GitHub token</span><input type="password" id="adm-token" placeholder="github_pat_…" autocomplete="off"></label>
-        <label class="adm-check"><input type="checkbox" id="adm-remember"> Remember on this device</label>
-        <button class="btn" data-act="login">Unlock 🔓</button>
-        <p class="adm-err">${esc(msg)}</p>
-        <details class="adm-help"><summary>How do I get a token? (one time, 2 minutes)</summary>
-          <ol>
-            <li>Open <a href="${TOKEN_URL}" target="_blank" rel="noopener">GitHub → Fine-grained token</a>.</li>
-            <li>Name it "website admin" and pick an expiry (e.g. 1 year).</li>
-            <li>Repository access: <b>Only select repositories</b> → <b>${REPO.repo}</b>.</li>
-            <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
-            <li>Generate, copy, paste it here. Keep it secret, like a password.</li>
-          </ol>
-        </details>
+        ${usePw ? `
+          <p>Welcome back. Enter your admin password.</p>
+          <label class="adm-f"><span>Password</span><input type="password" id="adm-pw" autocomplete="current-password"></label>
+          <label class="adm-check"><input type="checkbox" id="adm-remember"> Keep me signed in on this device</label>
+          <button class="btn" data-act="pw-login">Unlock 🔓</button>
+          <p class="adm-err">${esc(msg)}</p>
+          <p class="muted small"><a href="#" data-act="use-token">Use a GitHub token instead</a></p>
+        ` : `
+          <p>Only the site owner can sign in. Paste your GitHub access token for <b>${REPO.owner}/${REPO.repo}</b>.
+            After that you can set a simple password for your phone and other devices.</p>
+          <label class="adm-f"><span>GitHub token</span><input type="password" id="adm-token" placeholder="github_pat_…" autocomplete="off"></label>
+          <label class="adm-check"><input type="checkbox" id="adm-remember"> Keep me signed in on this device</label>
+          <button class="btn" data-act="login">Unlock 🔓</button>
+          <p class="adm-err">${esc(msg)}</p>
+          ${lock ? `<p class="muted small"><a href="#" data-act="use-password">Use my password instead</a></p>` : ""}
+          <details class="adm-help"><summary>How do I get a token? (one time, 2 minutes)</summary>
+            <ol>
+              <li>Open <a href="${TOKEN_URL}" target="_blank" rel="noopener">GitHub → Fine-grained token</a>.</li>
+              <li>Name it "website admin" and pick an expiry (e.g. 1 year).</li>
+              <li>Repository access: <b>Only select repositories</b> → <b>${REPO.repo}</b>.</li>
+              <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
+              <li>Generate, copy, paste it here. Keep it secret, like a password.</li>
+            </ol>
+          </details>`}
       </div>`;
-    const inp = root.querySelector("#adm-token");
-    inp.addEventListener("keydown", (e) => e.key === "Enter" && login());
+    const inp = root.querySelector(usePw ? "#adm-pw" : "#adm-token");
+    inp.addEventListener("keydown", (e) => e.key === "Enter" && (usePw ? pwLogin() : login()));
     inp.focus();
   }
+
+  async function checkToken(t) {
+    token = t;
+    const repo = await gh("");
+    if (repo.permissions && repo.permissions.push === false) throw Object.assign(new Error("This token can read but not write the repo."), { status: 403 });
+  }
+  function keep(t) { (root.querySelector("#adm-remember").checked ? localStorage : sessionStorage).setItem("gh_token", t); }
 
   async function login() {
     const t = root.querySelector("#adm-token").value.trim();
     if (!t) return;
-    token = t;
-    try {
-      const repo = await gh("");
-      if (repo.permissions && repo.permissions.push === false) throw new Error("This token can read but not write the repo.");
-      (root.querySelector("#adm-remember").checked ? localStorage : sessionStorage).setItem("gh_token", t);
-      draw();
-    } catch (e) {
+    try { await checkToken(t); keep(t); draw(); }
+    catch (e) {
       token = null;
-      drawLogin(e.status === 401 ? "That token was rejected. Check you copied all of it." : e.status === 404 ? "This token can't see the repo. Give it access to " + REPO.repo + "." : e.message);
+      drawLogin(e.status === 401 ? "That token was rejected. Check you copied all of it." : e.status === 404 ? "This token can't see the repo. Give it access to " + REPO.repo + "." : e.message, true);
     }
+  }
+
+  async function pwLogin() {
+    const pw = root.querySelector("#adm-pw").value, btn = root.querySelector('[data-act="pw-login"]');
+    if (!pw) return;
+    btn.disabled = true; btn.textContent = "Unlocking…";
+    let t;
+    try { t = await unlockToken(pw, lockFile); }
+    catch { return drawLogin("Wrong password."); }
+    try { await checkToken(t); keep(t); draw(); }
+    catch (e) { token = null; drawLogin(e.status === 401 ? "Password is right, but the GitHub token inside has expired. Sign in with a new token, then set your password again." : e.message); }
+  }
+
+  function settingsHTML() {
+    return `
+      <div class="card adm-settings">
+        <h3>Password login</h3>
+        <p class="muted">Set a password so you can sign in on your phone or any device without the GitHub token.
+          ${lockFile ? "<b>A password is already set.</b> Setting a new one replaces it." : ""}</p>
+        <label class="adm-f"><span>New password (at least 10 characters)</span><input type="password" id="pw1" autocomplete="new-password"></label>
+        <label class="adm-f"><span>Repeat password</span><input type="password" id="pw2" autocomplete="new-password"></label>
+        <div class="adm-actions">
+          <button class="btn" data-act="set-pw">Save password</button>
+          ${lockFile ? `<button class="btn ghost" data-act="remove-pw">Remove password login</button>` : ""}
+        </div>
+        <p id="pw-status" class="muted"></p>
+        <p class="muted small">Use a long, unique password. The site is public, so the password is the only thing protecting your token.
+          If you change or regenerate the GitHub token, set the password again.</p>
+      </div>`;
+  }
+
+  async function setPassword() {
+    const a = root.querySelector("#pw1").value, b = root.querySelector("#pw2").value, st = root.querySelector("#pw-status");
+    if (a.length < 10) { st.innerHTML = `<span class="adm-err">Use at least 10 characters.</span>`; return; }
+    if (a !== b) { st.innerHTML = `<span class="adm-err">The two passwords don't match.</span>`; return; }
+    st.textContent = "Encrypting and saving…";
+    try {
+      const lock = await lockToken(a, token);
+      let sha; try { sha = (await readFile(LOCK)).sha; } catch { /* first time */ }
+      await writeFile(LOCK, JSON.stringify(lock, null, 2) + "\n", "Set admin password login", sha);
+      lockFile = lock;
+      draw();
+      window.Fx && window.Fx.toast("✔ Password saved. It works on other devices in about a minute.");
+    } catch (e) { st.innerHTML = `<span class="adm-err">Couldn't save: ${esc(e.message)}</span>`; }
+  }
+
+  async function removePassword() {
+    if (!confirm("Remove password login? You'll need the GitHub token to sign in.")) return;
+    try { const f = await readFile(LOCK); await deleteFile(LOCK, "Remove admin password login", f.sha); lockFile = null; draw(); window.Fx && window.Fx.toast("Password login removed"); }
+    catch (e) { root.querySelector("#pw-status").innerHTML = `<span class="adm-err">${esc(e.message)}</span>`; }
   }
 
   function logout() {
@@ -206,6 +317,8 @@ window.Admin = (function () {
     try {
       const f = await readFile("content.json");
       state = JSON.parse(f.text); contentSha = f.sha; dirty = false;
+      getLock();
+      if (intent) applyIntent();
       draw();
     } catch (e) {
       if (e.status === 401) { logout(); return; }
@@ -243,6 +356,11 @@ window.Admin = (function () {
     if (["up", "down", "del", "add"].includes(act)) e.preventDefault();
     const path = b.dataset.path ? JSON.parse(b.dataset.path) : null;
     if (act === "login") return login();
+    if (act === "pw-login") return pwLogin();
+    if (act === "use-token") { e.preventDefault(); return drawLogin("", true); }
+    if (act === "use-password") { e.preventDefault(); return drawLogin(); }
+    if (act === "set-pw") return setPassword();
+    if (act === "remove-pw") return removePassword();
     if (act === "logout") return (!dirty || confirm("Discard unsaved changes?")) && logout();
     if (act === "tab") { tab = b.dataset.tab; editing = null; draw(); if (tab === "blog" && !posts) loadPosts(); return; }
     if (act === "save") return save();
@@ -371,5 +489,6 @@ window.Admin = (function () {
 
   addEventListener("beforeunload", (e) => { if (dirty || (editing && editing.dirty)) { e.preventDefault(); e.returnValue = ""; } });
 
-  return { render, mount };
+  const isOwner = () => !!(sessionStorage.getItem("gh_token") || localStorage.getItem("gh_token"));
+  return { render, mount, isOwner };
 })();

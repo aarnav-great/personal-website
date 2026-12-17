@@ -12,7 +12,7 @@ A techy + economic themed personal site. Plain HTML/CSS/JS: no build step, no fr
 - Respects `prefers-reduced-motion`
 
 ## Editing the site: the admin page
-Go to **`yourdomain/#/admin`** (or click the 🔒 in the footer).
+Go to **`yourdomain/#/admin`** (or click **Admin** in the footer).
 From there you can edit **Projects, Achievements, Blog posts, Profile and CV**, then press **Save & publish**.
 Changes are saved straight into this repo and the site updates in about a minute after your host redeploys.
 
@@ -21,6 +21,14 @@ Changes are saved straight into this repo and the site updates in about a minute
 2. Repository access → **Only select repositories** → `personal-website`
 3. Permissions → Repository → **Contents: Read and write**
 4. Paste it into the admin login. It stays in your browser only; nobody else can log in without it.
+
+**Password login (for your phone):** once logged in with the token, open the **🔑 Password** tab and set a password (10+ characters).
+The token is encrypted with that password (PBKDF2 + AES-GCM) and saved as `admin-lock.json`; on any device you then just type the password.
+`admin-lock.json` is public, so use a strong password. If you regenerate the token, set the password again.
+
+**Quick add:** while logged in, the Blog and Achievements pages show a **+ New post** / **+ Add achievement** button.
+
+**Photo:** `assets/me.jpg` (square, ~480px). Change the path in Admin → Profile.
 
 All content lives in **`content.json`**; blog posts are Markdown files in `posts/`.
 You can still edit these by hand (or with `./new-post.sh "Title"`) if you prefer.

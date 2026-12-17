@@ -304,7 +304,8 @@ window.Rain = (function () {
     const items = [];
     for (let i = 0; i < count; i++) {
       const sp = sprites[Math.floor(Math.random() * sprites.length)];
-      const scale = sp.coin ? 0.8 + Math.random() * 0.4 : 0.6 + Math.random() * 0.45;
+      const k = W < 600 ? 0.62 : W < 1000 ? 0.82 : 1; // smaller notes on phones and tablets
+      const scale = k * (sp.coin ? 0.8 + Math.random() * 0.4 : 0.6 + Math.random() * 0.45);
       items.push({
         sp, scale,
         x: Math.random() * W,

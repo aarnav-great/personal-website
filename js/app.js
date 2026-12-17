@@ -28,7 +28,7 @@
       return `
       <section class="hero">
         <div>
-          <span class="hello"><span class="wave">👋</span> Hi, I'm ${esc(P.name.split(" ")[0])}</span>
+          <span class="hello">${P.photo ? `<img class="avatar-sm" src="${esc(P.photo)}" alt="">` : ""}<span class="wave">👋</span> Hi, I'm ${esc(P.name.split(" ")[0])}</span>
           <h1>${esc(P.name)}</h1>
           <p class="role">${esc(P.role)}</p>
           <p class="tagline">${esc(P.tagline)}</p>
@@ -72,6 +72,7 @@
         <div class="about-grid">
           <div class="card story">${(P.story || []).map((s) => `<p>${s}</p>`).join("")}</div>
           <div class="card">
+            ${P.photo ? `<figure class="portrait"><img src="${esc(P.photo)}" alt="Photo of ${esc(P.name)}" width="480" height="480"></figure>` : ""}
             <h3 class="label">Quick facts</h3>
             <dl class="facts">${(P.facts || []).map((f) => `<dt>${f.label}</dt><dd>${f.value}</dd>`).join("")}</dl>
             <h3 class="label">Find me</h3>
@@ -151,7 +152,7 @@
     about(sub) {
       if (sub === "cv") $("#cv-dl").addEventListener("click", (e) => window.CV.download(e.currentTarget));
     },
-    admin() { window.Admin.mount(view); },
+    admin(sub) { window.Admin.mount(sub); },
     blog(slug) {
       if (slug) return showPost(slug);
       loadPosts().then((list) => {
@@ -212,6 +213,9 @@
     scrollTo(0, 0);
     after[name] && after[name](sub);
     if (name !== "admin" && name !== "blog") window.Fx.page(name, view);
+    // Owner shortcuts: a floating quick-add button while signed in.
+    const fab = { blog: ["new-post", "+ New post"], achievements: ["new-achievement", "+ Add achievement"] }[name];
+    if (fab && !sub && window.Admin.isOwner()) view.insertAdjacentHTML("beforeend", `<a class="btn fab" href="#/admin/${fab[0]}">${fab[1]}</a>`);
   }
 
   let first = true;
@@ -226,6 +230,7 @@
   $("#foot-name").textContent = P.name;
   $("#year").textContent = new Date().getFullYear();
   $("#burger").addEventListener("click", () => $("#menu").classList.toggle("open"));
+  document.addEventListener("click", (e) => { if (!e.target.closest("#menu, #burger")) $("#menu").classList.remove("open"); });
   window.Rain.init();
   window.Fx.init();
   addEventListener("hashchange", onRoute);
