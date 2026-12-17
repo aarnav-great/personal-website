@@ -1,171 +1,197 @@
-/* Home hero "vault": a 3D credit card that splits apart as you scroll.
-   1. A credit card floats in the hero and tilts towards the pointer.
-   2. Scrolling slices it into thin strips that peel apart.
-   3. The strips flip into silver strands with glowing gold tips and flow across the screen.
-   4. The strands wind into a spinning spiral around a rupee coin.
-   Scrolling back up plays it in reverse. Pure CSS 3D transforms, no libraries. */
+/* Home hero: a cartoony credit card that bursts into stuff.
+   The card bobs and wiggles. Shortly after the page opens (or when you tap it, or start scrolling)
+   it shakes and POPS: coins, notes and the four "What I'm into" icons fly out with bouncy physics.
+   Coins and notes are then collected by the ₹ logo in the nav; the icons fly down and land in
+   their cards. The card pops back, and you can tap it to do it again. */
 window.Vault = (() => {
-  const N = 36;
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function face(P) {
-    const esc = window.MD.esc;
-    return `<div class="cc-face">
-      <span class="cc-wm">₹</span>
-      <span class="cc-brand">PaisaPath</span><span class="cc-tier">Foundation</span>
-      <i class="cc-chip"></i><i class="cc-nfc"></i>
-      <span class="cc-num">2026&nbsp; ••••&nbsp; ••••&nbsp; 0010</span>
-      <span class="cc-name">${esc((P.name || "").toUpperCase())}</span>
-      <span class="cc-exp"><small>VALID<br>THRU</small> ∞</span>
-    </div>`;
-  }
+  const esc = (s) => window.MD.esc(String(s ?? ""));
 
   function markup(P, hero) {
-    if (reduce()) return `<section class="hero">${hero}<div class="hero-pic"><div class="cc-static">${face(P)}</div></div></section>`;
-    const f = face(P);
-    let strips = "";
-    for (let i = 0; i < N; i++) strips += `<div class="sl" style="--i:${i}"><div class="f">${f}</div><div class="b"></div></div>`;
     return `
-    <section class="vault" id="vault">
-      <div class="vault-stage">
-        <div class="hero">${hero}<div class="hero-pic"><div class="vault-slot"></div><span class="vault-hint">Scroll ↓</span></div></div>
-        <div class="vault-cards"><div class="vault-tilt">${strips}</div><div class="vault-coin">₹</div></div>
-        <div class="vault-cap"><small>${window.MD.esc(P.role || "")}</small><h2>${window.MD.esc(P.tagline || "")}</h2></div>
+    <section class="hero vault" id="vault">
+      ${hero}
+      <div class="hero-pic">
+        <button class="pcard" type="button" aria-label="Tap the card">
+          <span class="pc-brand">PaisaPath</span><span class="pc-tier">Foundation</span>
+          <i class="pc-chip"></i><i class="pc-wave"></i>
+          <span class="pc-num">2026 •••• •••• 0010</span>
+          <span class="pc-name">${esc((P.name || "").toUpperCase())}</span>
+          <span class="pc-exp"><small>VALID<br>THRU</small> ∞</span>
+          <span class="pc-tap">tap me!</span>
+        </button>
       </div>
     </section>`;
   }
 
-  /* ---- maths helpers ---- */
-  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-  const seg = (p, a, b) => clamp((p - a) / (b - a));
-  // Each strip starts a little after the previous one, so they move as a wave.
-  const stagger = (t, order) => ease(clamp((t - order * 0.45) / 0.55));
-  const mix = (A, B, t) => { const o = {}; for (const k in A) o[k] = lerp(A[k], B[k], t); return o; };
-  const bez = (P, t) => {
-    const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
-    return [a * P[0][0] + b * P[1][0] + c * P[2][0] + d * P[3][0], a * P[0][1] + b * P[1][1] + c * P[2][1] + d * P[3][1]];
-  };
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   function mount(root) {
     if (!root) return;
-    const stage = root.querySelector(".vault-stage");
-    const slot = root.querySelector(".vault-slot");
-    const box = root.querySelector(".vault-cards");
-    const tilt = root.querySelector(".vault-tilt");
-    const strips = [...root.querySelectorAll(".sl")];
-    const coin = root.querySelector(".vault-coin");
-    const copy = root.querySelector(".hero-copy");
-    const hint = root.querySelector(".vault-hint");
-    const cap = root.querySelector(".vault-cap");
-    const nav = document.querySelector(".nav");
-    let L = null, cur = 0, raf = 0, last = performance.now(), spin = 0, flow = 0, t0 = performance.now();
-    let aim = { x: 0, y: 0 }, tl = { x: 0, y: 0 };
+    const card = root.querySelector(".pcard");
+    const tap = root.querySelector(".pc-tap");
+    const slots = [...document.querySelectorAll(".focus .ico")];
+    const navCoin = document.querySelector(".brand-coin");
+    let busy = false, done = false, layer = null, raf = 0;
 
-    function layout() {
-      document.documentElement.style.setProperty("--navh", (nav ? nav.offsetHeight : 64) + "px");
-      const s = stage.getBoundingClientRect(), r = slot.getBoundingClientRect();
-      const W = s.width, H = s.height, phone = W < 640;
-      const CW = r.width, CH = CW / 1.586, sw = CW / N;
-      box.style.setProperty("--cw", CW + "px");
-      box.style.setProperty("--ch", CH + "px");
-      box.style.setProperty("--sw", sw + "px");
-      const px = r.left - s.left, py = r.top - s.top + (r.height - CH) / 2;
-      tilt.style.transformOrigin = `${px + CW / 2}px ${py + CH / 2}px`;
-      const cx = phone ? W / 2 : W * 0.66, cy = phone ? H * 0.4 : H * 0.5;
-      const m = Math.min(phone ? W * 0.92 : W * 0.58, H * (phone ? 0.6 : 0.88));
-      const path = phone
-        ? [[-0.3 * W, 0.98 * H], [0.6 * W, 1.05 * H], [0.35 * W, 0.0 * H], [1.3 * W, 0.08 * H]]
-        : [[-0.15 * W, 0.95 * H], [0.38 * W, 1.0 * H], [0.5 * W, 0.05 * H], [1.15 * W, 0.18 * H]];
-      L = { W, H, CW, CH, sw, px, py, cx, cy, m, phone, path };
-    }
-
-    function frames(i) {
-      const { CW, CH, sw, px, py, cx, cy, m, phone, path } = L;
-      const mid = (i - (N - 1) / 2) / N; // -0.5 … 0.5 across the card
-      const K0 = { x: px + (i + 0.5) * sw, y: py + CH / 2, z: 0, rx: 0, ry: 0, rz: 0, sx: 1, sy: 1 };
-      // peel apart: strips fan out sideways and lift towards you
-      const K1 = {
-        x: K0.x + mid * CW * 0.55 + (rnd(i, 1) - 0.5) * 20, y: K0.y + (rnd(i, 2) - 0.5) * CH * 0.5 + Math.abs(mid) * -40,
-        z: 40 + rnd(i, 3) * 180, rx: (rnd(i, 4) - 0.5) * 50, ry: mid * 60, rz: mid * 40 + (rnd(i, 5) - 0.5) * 16, sx: 1, sy: 1.05
-      };
-      // stream: flipped over (silver side), stretched along a flowing curve
-      const u = (i / N + flow) % 1;
-      const [bx, by] = bez(path, u), [ax, ay] = bez(path, Math.min(1, u + 0.01));
-      const ang = Math.atan2(ay - by, ax - bx);
-      const off = (rnd(i, 6) - 0.5) * (phone ? 80 : 140);
-      const K2 = {
-        x: bx - Math.sin(ang) * off, y: by + Math.cos(ang) * off, z: (rnd(i, 7) - 0.5) * 220,
-        rx: 0, ry: 180, rz: (ang * 180) / Math.PI - 90, sx: 0.55, sy: (phone ? 1.0 : 1.25) * (1 + rnd(i, 8) * 0.4)
-      };
-      // spiral: strands point outwards from the coin, twisted, slowly turning
-      const a = (i / N) * 360 + spin;
-      const ar = (a * Math.PI) / 180, rad = m * 0.27;
-      const K3 = {
-        x: cx + Math.cos(ar) * rad, y: cy + Math.sin(ar) * rad, z: 0,
-        rx: 0, ry: 180, rz: a - 90 + 24, sx: 0.75, sy: (m * 0.34) / CH
-      };
-      return [K0, K1, K2, K3];
-    }
-
-    function draw(p, now) {
-      const a = seg(p, 0.03, 0.24), b = seg(p, 0.24, 0.55), c = seg(p, 0.55, 0.85);
-      for (let i = 0; i < N; i++) {
-        const [K0, K1, K2, K3] = frames(i);
-        let S = mix(K0, K1, stagger(a, Math.abs((i - (N - 1) / 2) / N) * 2));
-        if (b > 0) S = mix(S, K2, stagger(b, i / N));
-        if (c > 0) S = mix(S, K3, stagger(c, 1 - i / N));
-        strips[i].style.transform =
-          `translate3d(${(S.x - L.sw / 2).toFixed(1)}px,${(S.y - L.CH / 2).toFixed(1)}px,${S.z.toFixed(1)}px)` +
-          ` rotateZ(${S.rz.toFixed(2)}deg) rotateX(${S.rx.toFixed(2)}deg) rotateY(${S.ry.toFixed(2)}deg) scale(${S.sx.toFixed(3)},${S.sy.toFixed(3)})`;
-      }
-      // whole-card float and pointer tilt, only while it is still a card
-      const k = 1 - ease(a);
-      const bob = Math.sin((now - t0) / 900);
-      tilt.style.transform = `translateY(${(bob * 6 * k).toFixed(1)}px) rotateX(${((tl.y * -14 + 8 + bob * 2) * k).toFixed(2)}deg) rotateY(${((tl.x * 18 - 12) * k).toFixed(2)}deg)`;
-      const cc = ease(seg(p, 0.7, 0.9));
-      coin.style.transform = `translate(${L.cx}px,${L.cy}px) translate(-50%,-50%) scale(${cc.toFixed(3)}) rotateY(${((1 - cc) * 540).toFixed(1)}deg)`;
-      root.classList.toggle("glow", p > 0.3);
-      const fade = 1 - ease(seg(p, 0.12, 0.28));
-      copy.style.opacity = fade.toFixed(3);
-      copy.style.transform = `translateY(${((1 - fade) * -30).toFixed(1)}px)`;
-      copy.style.visibility = fade < 0.02 ? "hidden" : "";
-      hint.style.opacity = (1 - seg(p, 0, 0.04)).toFixed(3);
-      const show = ease(seg(p, 0.78, 0.9));
-      cap.style.opacity = show.toFixed(3);
-      cap.style.transform = `translateY(${((1 - show) * 24).toFixed(1)}px)`;
-    }
-
-    function progress() {
-      const r = root.getBoundingClientRect();
-      return { p: clamp(-r.top / Math.max(1, r.height - stage.offsetHeight)), visible: r.bottom > 0 && r.top < innerHeight };
-    }
-
-    function tick(now) {
-      if (!root.isConnected) { cancelAnimationFrame(raf); removeEventListener("resize", onResize); removeEventListener("pointermove", onMove); return; }
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      const { p, visible } = progress();
-      if (visible) {
-        cur += (p - cur) * Math.min(1, dt * 9);
-        if (Math.abs(p - cur) < 0.0005) cur = p;
-        flow = (flow + dt * 0.04) % 1;
-        spin = (spin + dt * 10) % 360;
-        tl.x += (aim.x - tl.x) * Math.min(1, dt * 5);
-        tl.y += (aim.y - tl.y) * Math.min(1, dt * 5);
-        draw(cur, now);
-      }
-      raf = requestAnimationFrame(tick);
-    }
-
-    const onResize = () => { layout(); draw(cur, performance.now()); };
-    const onMove = (e) => { aim = { x: e.clientX / innerWidth - 0.5, y: e.clientY / innerHeight - 0.5 }; };
-    addEventListener("resize", onResize);
+    // Pointer tilt for the idle card.
+    const onMove = (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+      card.style.setProperty("--tx", (x * 22).toFixed(2) + "deg");
+      card.style.setProperty("--ty", (y * -18).toFixed(2) + "deg");
+    };
     addEventListener("pointermove", onMove, { passive: true });
-    layout(); cur = progress().p; draw(cur, performance.now());
-    root.classList.add("ready");
-    raf = requestAnimationFrame(tick);
+
+    if (reduce()) { card.addEventListener("click", () => card.classList.toggle("flip")); return; }
+    slots.forEach((s) => s.classList.add("await"));
+
+    const cleanup = () => {
+      removeEventListener("pointermove", onMove);
+      removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+      if (layer) layer.remove();
+      clearTimeout(auto);
+    };
+    const alive = () => { if (root.isConnected) return true; cleanup(); return false; };
+
+    const onScroll = () => { if (!done && scrollY > 30) burst(); };
+    addEventListener("scroll", onScroll, { passive: true });
+    card.addEventListener("click", () => burst());
+    const auto = setTimeout(() => { if (!done) burst(); }, 2200);
+
+    function makeItem(kind, i) {
+      const el = document.createElement("div");
+      el.className = "bi bi-" + kind;
+      if (kind === "icon") { el.innerHTML = slots[i].innerHTML; el.style.background = slots[i].style.background; }
+      if (kind === "coin") el.textContent = "₹";
+      if (kind === "note") { el.innerHTML = "<b>₹</b>"; el.style.setProperty("--c", ["#9fe3b8", "#d8cbff", "#ffcdb5", "#bfe3ff"][i % 4]); }
+      if (kind === "spark") { el.textContent = "✦"; el.style.color = ["#ffd75e", "#17945f", "#ff8a5c", "#7b61ff"][i % 4]; }
+      layer.appendChild(el);
+      return { el, kind, i, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, s: 1, phase: "fly" };
+    }
+
+    function burst() {
+      if (busy || !alive()) return;
+      busy = true; done = true;
+      tap.textContent = "wheee!";
+      card.classList.add("shake");
+      setTimeout(() => { if (alive()) pop(); }, 520);
+    }
+
+    function pop() {
+      card.classList.remove("shake");
+      card.classList.add("gone");
+      layer = document.createElement("div");
+      layer.className = "burst-layer";
+      document.body.appendChild(layer);
+      const r = card.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const ring = document.createElement("div");
+      ring.className = "bi-ring"; ring.style.left = cx + "px"; ring.style.top = cy + "px";
+      layer.appendChild(ring);
+
+      const items = [];
+      slots.forEach((_, i) => items.push(makeItem("icon", i)));
+      for (let i = 0; i < 9; i++) items.push(makeItem("coin", i));
+      for (let i = 0; i < 5; i++) items.push(makeItem("note", i));
+      for (let i = 0; i < 12; i++) items.push(makeItem("spark", i));
+      const small = innerWidth < 600 ? 0.75 : 1;
+      items.forEach((it) => {
+        it.x = cx + rand(-r.width / 3, r.width / 3); it.y = cy + rand(-r.height / 4, r.height / 4);
+        it.vx = rand(-750, 750) * small; it.vy = rand(-1250, -550) * small;
+        it.vr = rand(-720, 720); it.r = rand(-30, 30);
+        it.w = it.el.offsetWidth; it.h = it.el.offsetHeight;
+        it.life = rand(0.6, 1.1);
+      });
+
+      const t0 = performance.now();
+      let last = t0, collected = 0;
+      const homeAt = 1.0; // seconds of bouncing before things fly to where they belong
+      const sink = items.filter((it) => it.kind === "coin" || it.kind === "note");
+      const icons = items.filter((it) => it.kind === "icon");
+
+      function step(now) {
+        if (!alive()) return;
+        const dt = Math.min(0.033, (now - last) / 1000); last = now;
+        const t = (now - t0) / 1000;
+        const floor = innerHeight - 8, right = innerWidth;
+        let active = 0;
+        for (const it of items) {
+          if (it.phase === "done") continue;
+          active++;
+          if (it.phase === "fly") {
+            it.vy += 2600 * dt;
+            it.x += it.vx * dt; it.y += it.vy * dt; it.r += it.vr * dt;
+            if (it.y + it.h / 2 > floor) { it.y = floor - it.h / 2; it.vy *= -0.55; it.vx *= 0.8; it.vr *= 0.7; }
+            if (it.x - it.w / 2 < 0) { it.x = it.w / 2; it.vx *= -0.7; }
+            if (it.x + it.w / 2 > right) { it.x = right - it.w / 2; it.vx *= -0.7; }
+            if (it.kind === "spark") {
+              it.s = Math.max(0, 1 - t / it.life);
+              if (it.s <= 0) { it.phase = "done"; it.el.remove(); continue; }
+            } else {
+              const order = it.kind === "icon" ? it.i * 0.14 : 0.25 + sink.indexOf(it) * 0.04;
+              if (t > homeAt + order) { it.phase = "home"; it.hs = now; it.fx = it.x; it.fy = it.y; it.fr = it.r; }
+            }
+          } else if (it.phase === "home") {
+            const dur = it.kind === "icon" ? 0.75 : 0.55;
+            const k = Math.min(1, (now - it.hs) / 1000 / dur);
+            const target = (it.kind === "icon" ? slots[it.i] : navCoin).getBoundingClientRect();
+            const tx = target.left + target.width / 2, ty = target.top + target.height / 2;
+            const e = it.kind === "icon" ? easeInOut(k) : easeOut(k) * easeOut(k);
+            const lift = Math.sin(k * Math.PI) * (it.kind === "icon" ? -140 : -60);
+            it.x = it.fx + (tx - it.fx) * e;
+            it.y = it.fy + (ty - it.fy) * e + lift;
+            it.r = it.fr * (1 - e);
+            if (it.kind !== "icon") it.s = 1 - 0.7 * e;
+            else it.s = 1 + (target.width / it.w - 1) * e;
+            if (k >= 1) {
+              it.phase = "done"; it.el.remove();
+              if (it.kind === "icon") land(slots[it.i]);
+              else collect(++collected, tx, ty);
+            }
+          }
+          it.el.style.transform = `translate(${(it.x - it.w / 2).toFixed(1)}px,${(it.y - it.h / 2).toFixed(1)}px) rotate(${it.r.toFixed(1)}deg) scale(${it.s.toFixed(3)})`;
+        }
+        if (active) raf = requestAnimationFrame(step);
+        else finish();
+      }
+      raf = requestAnimationFrame(step);
+    }
+
+    function land(slot) {
+      slot.classList.remove("await", "landed");
+      void slot.offsetWidth;
+      slot.classList.add("landed");
+    }
+
+    function collect(n, x, y) {
+      if (!navCoin) return;
+      navCoin.classList.remove("bump"); void navCoin.offsetWidth; navCoin.classList.add("bump");
+      if (n % 2 === 1 && layer) {
+        const plus = document.createElement("div");
+        plus.className = "bi-plus";
+        plus.textContent = "+₹" + [10, 20, 50, 100, 200, 500, 2000][Math.floor(n / 2) % 7];
+        plus.style.left = x + 14 + "px"; plus.style.top = y + "px";
+        layer.appendChild(plus);
+        setTimeout(() => plus.remove(), 900);
+      }
+    }
+
+    function finish() {
+      setTimeout(() => {
+        if (!alive()) return;
+        if (layer) { layer.remove(); layer = null; }
+        slots.forEach((s) => s.classList.remove("await"));
+        tap.textContent = "again!";
+        card.classList.remove("gone");
+        card.classList.add("back");
+        setTimeout(() => card.classList.remove("back"), 700);
+        busy = false;
+      }, 350);
+    }
   }
 
   return { markup, mount };
