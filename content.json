@@ -8,21 +8,37 @@
   "email": "aarnkej@gmail.com",
   "phone": "",
   "links": [
-    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/aarnav-kejriwal-7329a7363" },
-    { "label": "GitHub", "url": "https://github.com/aarnav-great" },
-    { "label": "Instagram", "url": "https://www.instagram.com/paisapath_foundation" }
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/aarnav-kejriwal-7329a7363"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/aarnav-great"
+    },
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/paisapath_foundation"
+    }
   ],
-  "stats": [
-    { "value": "10", "label": "Grade · CBSE" },
-    { "value": "1", "label": "foundation started" },
-    { "value": "6", "label": "languages & tools" },
-    { "value": "∞", "label": "curiosity" }
-  ],
+  "stats": [],
   "focus": [
-    { "title": "Economics & finance", "text": "how money moves: markets, policy and personal finance" },
-    { "title": "Coding", "text": "building websites and tools with Python, JavaScript, PHP and MySQL" },
-    { "title": "Entrepreneurship", "text": "turning ideas into initiatives, starting with PaisaPath Foundation" },
-    { "title": "Competitions", "text": "olympiads, quizzes and hackathons" }
+    {
+      "title": "Economics & finance",
+      "text": "how money moves: markets, policy and personal finance"
+    },
+    {
+      "title": "Coding",
+      "text": "building websites and tools with Python, JavaScript, PHP and MySQL"
+    },
+    {
+      "title": "Entrepreneurship",
+      "text": "turning ideas into initiatives, starting with PaisaPath Foundation"
+    },
+    {
+      "title": "Competitions",
+      "text": "olympiads, quizzes and hackathons"
+    }
   ],
   "story": [
     "I'm Aarnav, a Class 10 CBSE student from Surat who sits at the meeting point of <b>economics</b> and <b>technology</b>.",
@@ -30,10 +46,22 @@
     "When I'm not studying, I'm writing code, reading about markets and businesses, or preparing for the next competition."
   ],
   "facts": [
-    { "label": "Grade", "value": "Class 10, CBSE" },
-    { "label": "Based in", "value": "Surat, Gujarat" },
-    { "label": "Building", "value": "PaisaPath Foundation" },
-    { "label": "Stack", "value": "Python · JavaScript · PHP · MySQL" }
+    {
+      "label": "Grade",
+      "value": "Class 10, CBSE"
+    },
+    {
+      "label": "Based in",
+      "value": "Surat, Gujarat"
+    },
+    {
+      "label": "Building",
+      "value": "PaisaPath Foundation"
+    },
+    {
+      "label": "Stack",
+      "value": "Python · JavaScript · PHP · MySQL"
+    }
   ],
   "summary": "Class 10 CBSE student and founder of PaisaPath Foundation, a financial literacy initiative for students. Combines an interest in economics and entrepreneurship with hands-on programming in Python, JavaScript, PHP and MySQL.",
   "experienceTitle": "Initiatives & Leadership",
@@ -49,31 +77,59 @@
     }
   ],
   "education": [
-    { "title": "Class 10", "org": "CBSE · Surat", "period": "2026 – 27" }
+    {
+      "title": "Class 10",
+      "org": "CBSE · Surat",
+      "period": "2026 – 27"
+    }
   ],
   "skills": [
-    { "group": "Programming", "items": ["Python", "HTML / CSS / JavaScript", "PHP", "MySQL"] },
-    { "group": "Tools", "items": ["Excel / Google Sheets", "AI tools (ChatGPT, Claude)"] },
-    { "group": "Interests", "items": ["Economics & finance", "Entrepreneurship", "Olympiads & competitions"] }
+    {
+      "group": "Programming",
+      "items": [
+        "Python",
+        "HTML / CSS / JavaScript",
+        "PHP",
+        "MySQL"
+      ]
+    },
+    {
+      "group": "Tools",
+      "items": [
+        "Excel / Google Sheets",
+        "AI tools (ChatGPT, Claude)"
+      ]
+    },
+    {
+      "group": "Interests",
+      "items": [
+        "Economics & finance",
+        "Entrepreneurship",
+        "Olympiads & competitions"
+      ]
+    }
   ],
-  "languages": ["English", "Hindi"],
+  "languages": [
+    "English",
+    "Hindi"
+  ],
   "projects": [
     {
       "name": "PaisaPath Foundation",
       "desc": "A financial literacy initiative for students: simple lessons on saving, budgeting and investing.",
-      "tags": ["Finance", "Education"],
+      "tags": [
+        "Finance",
+        "Education"
+      ],
       "link": "https://www.instagram.com/paisapath_foundation",
       "metric": "Founder"
-    },
-    {
-      "name": "This website",
-      "desc": "A hand-built personal site with an animated design board, rupee-note page transitions, light and dark mode, a CV-to-PDF export and an admin panel.",
-      "tags": ["HTML", "CSS", "JavaScript"],
-      "link": "",
-      "metric": "Live"
     }
   ],
   "achievements": [
-    { "year": "Ongoing", "title": "Founded PaisaPath Foundation", "detail": "Started a financial literacy initiative for students." }
+    {
+      "year": "Ongoing",
+      "title": "Founded PaisaPath Foundation",
+      "detail": "Started a financial literacy initiative for students."
+    }
   ]
 }

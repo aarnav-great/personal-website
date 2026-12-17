@@ -39,9 +39,9 @@
         </div>
         ${window.Board.markup(P)}
       </section>
-      <section class="stats">
+      ${(P.stats || []).length ? `<section class="stats">
         ${(P.stats || []).map((s) => `<div class="stat"><b data-count="${esc(s.value)}">${/^\d/.test(s.value) ? "0" : esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}
-      </section>
+      </section>` : ""}
       <h2 class="section-title">What I'm into</h2>
       <section class="focus">
         ${(P.focus || []).map((f, i) => `<div class="card"><div class="ico" style="background:${PASTELS[i % 5]}">${iconFor(f.title, i)}</div><h3>${f.title}</h3><p>${f.text}</p></div>`).join("")}
