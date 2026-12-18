@@ -1,0 +1,33 @@
+# Keeps sitemap.xml, llms.txt, blog/<slug>/ pages and the static part of index.html
+# in step with content.json and posts/ (e.g. after a Pages CMS or admin-page edit).
+name: Update SEO files
+
+on:
+  push:
+    branches: [main]
+    paths: ["content.json", "posts/**", "tools/build_seo.py", "index.html"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history, for <lastmod> dates
+      - run: python3 tools/build_seo.py
+      - name: Commit changes
+        run: |
+          git add -A sitemap.xml llms.txt index.html blog
+          if git diff --cached --quiet; then echo "Nothing to update"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update sitemap, llms.txt and blog pages"
+          git push

@@ -119,6 +119,8 @@ main { flex: 1; width: 100%; max-width: 1140px; margin: 0 auto; padding: 48px cl
 .hero .role { font-weight: 600; font-size: 18px; margin: 0 0 6px; }
 .hero .tagline { color: var(--muted); font-size: 19px; margin: 0 0 30px; }
 .cta { display: flex; gap: 14px; flex-wrap: wrap; }
+.bio { max-width: 760px; margin: 28px 0 18px; font-size: 18px; line-height: 1.65; color: var(--muted); }
+.seo-static ul { padding-left: 20px; }
 
 /* The design board: cursor draws and drags vector pieces */
 .board { position: relative; aspect-ratio: 1 / .92; border: 2px solid var(--line); border-radius: 22px; overflow: hidden;

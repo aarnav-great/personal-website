@@ -1,0 +1,58 @@
+# Aarnav Kejriwal
+
+> Aarnav Kejriwal is a high school student and developer from Surat, India, and the founder of PaisaPath, a financial literacy initiative for students. Aarnav builds with Python, artificial intelligence and computer vision, and makes websites and tools for the web. This site collects Aarnav's projects, achievements and blog.
+
+- **Role:** Student · Builder · Founder, PaisaPath
+- **Building:** PaisaPath
+- **Into:** Economics · Finance · Code
+- **Stack:** Python · JavaScript · PHP · MySQL
+- **Website:** https://aarnavk.co.in/
+- **Email:** aarnkej@gmail.com
+
+## About
+
+I'm Aarnav, a student who sits at the meeting point of economics and technology.
+
+I founded PaisaPath to make financial literacy simple for students: what money is, how to save it, and how to make it grow.
+
+When I'm not studying, I'm writing code, reading about markets and businesses, or preparing for the next competition.
+
+## Projects
+
+- **PaisaPath** (Founder): A financial literacy initiative for students: simple lessons on saving, budgeting and investing. Link: https://www.instagram.com/paisapath_foundation
+- **Scribe**: Details coming soon.
+- **Python & AI prototypes** (Experiments): Small experiments with Python, artificial intelligence and computer vision.
+
+## Achievements
+
+- Ongoing: **Founded PaisaPath** — Started a financial literacy initiative for students.
+
+## Interests
+
+- **Economics & finance:** how money moves: markets, policy and personal finance
+- **Coding:** building websites and tools with Python, JavaScript, PHP and MySQL
+- **Entrepreneurship:** turning ideas into initiatives, starting with PaisaPath
+- **Competitions:** olympiads, quizzes and hackathons
+
+## Blog posts
+
+- [Hello, world](https://aarnavk.co.in/blog/hello-world/) (2026-12-15): Who I am, why this site exists, and what I'll write about. Markdown: https://aarnavk.co.in/posts/hello-world.md
+
+## Pages
+
+- [Home](https://aarnavk.co.in/)
+- [About](https://aarnavk.co.in/#/about)
+- [Projects](https://aarnavk.co.in/#/projects)
+- [Achievements](https://aarnavk.co.in/#/achievements)
+- [Blog](https://aarnavk.co.in/#/blog)
+
+## Profiles
+
+- [LinkedIn](https://www.linkedin.com/in/aarnav-kejriwal-7329a7363)
+- [GitHub](https://github.com/aarnav-great)
+- [Instagram](https://www.instagram.com/paisapath_foundation)
+
+## Optional
+
+- [Site content as JSON](https://aarnavk.co.in/content.json): the data every page is built from
+- [Sitemap](https://aarnavk.co.in/sitemap.xml)

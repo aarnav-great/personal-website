@@ -3,6 +3,7 @@
   "handle": "aarnav",
   "role": "Student · Builder · Founder, PaisaPath",
   "tagline": "Balance sheets to bash scripts.",
+  "bio": "Aarnav Kejriwal is a high school student and developer from Surat, India, and the founder of PaisaPath, a financial literacy initiative for students. Aarnav builds with Python, artificial intelligence and computer vision, and makes websites and tools for the web. This site collects Aarnav's projects, achievements and blog.",
   "photo": "/assets/me.jpg",
   "email": "aarnkej@gmail.com",
   "links": [
@@ -79,6 +80,24 @@
       ],
       "link": "https://www.instagram.com/paisapath_foundation",
       "metric": "Founder"
+    },
+    {
+      "name": "Scribe",
+      "desc": "Details coming soon.",
+      "tags": [],
+      "link": "",
+      "metric": ""
+    },
+    {
+      "name": "Python & AI prototypes",
+      "desc": "Small experiments with Python, artificial intelligence and computer vision.",
+      "tags": [
+        "Python",
+        "AI",
+        "Computer Vision"
+      ],
+      "link": "",
+      "metric": "Experiments"
     }
   ],
   "achievements": [

@@ -39,6 +39,7 @@
         </div>
         ${window.Board.markup(P)}
       </section>
+      ${P.bio ? `<p class="bio">${esc(P.bio)}</p>` : ""}
       ${(P.stats || []).length ? `<section class="stats">
         ${(P.stats || []).map((s) => `<div class="stat"><b data-count="${esc(s.value)}">${/^\d/.test(s.value) ? "0" : esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}
       </section>` : ""}
@@ -198,7 +199,7 @@
     const { name, sub } = parse();
     view.innerHTML = `<div class="page">${pages[name](sub)}</div>`;
     document.querySelectorAll("#menu a").forEach((a) => a.classList.toggle("on", a.dataset.route === name));
-    document.title = name === "home" ? P.name : `${name[0].toUpperCase() + name.slice(1)} — ${P.name}`;
+    document.title = name === "home" ? `${P.name} | Portfolio & Blog` : `${name[0].toUpperCase() + name.slice(1)} — ${P.name}`;
     scrollTo(0, 0);
     after[name] && after[name](sub);
     if (name !== "admin" && name !== "blog") window.Fx.page(name, view);

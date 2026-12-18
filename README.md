@@ -42,6 +42,14 @@ The token is encrypted with that password (PBKDF2 + AES-GCM) and saved as `admin
 All content lives in **`content.json`**; blog posts are Markdown files in `posts/`.
 You can still edit these by hand (or with `./new-post.sh "Title"`) if you prefer.
 
+## SEO and AI search (GEO)
+- `index.html` has the title, description, canonical, Open Graph / Twitter tags and **JSON-LD** (Person, WebSite, ProfilePage).
+- Your name, bio, projects and post links are in plain HTML (between the `seo:static` markers), so crawlers and AI tools see them without JavaScript.
+- `robots.txt`, `sitemap.xml` and `llms.txt` are in the root. Each post also gets a static page at `/blog/<slug>/`.
+- `tools/build_seo.py` generates `sitemap.xml`, `llms.txt`, `blog/` and the static block from `content.json` and `posts/`.
+  A GitHub Action (`.github/workflows/seo.yml`) runs it automatically after every content or post change, so you never edit those files by hand.
+- `.nojekyll` makes GitHub Pages serve every file as-is.
+
 ## Run locally
 The blog loads files with `fetch`, so use a local server instead of opening the file directly:
 ```bash

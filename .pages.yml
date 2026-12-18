@@ -70,6 +70,7 @@ content:
       - { name: handle, label: Short handle, type: string }
       - { name: role, label: Role line, type: string }
       - { name: tagline, label: Tagline, type: string }
+      - { name: bio, label: "Short bio (2-3 sentences, used by Google and AI tools)", type: text }
       - { name: photo, label: Photo, type: image }
       - { name: email, label: Email, type: string }
       - name: links
