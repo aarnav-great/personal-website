@@ -73,31 +73,13 @@
   "projects": [
     {
       "name": "PaisaPath",
-      "desc": "A financial literacy initiative for students: simple lessons on saving, budgeting and investing.",
+      "desc": "A financial literacy initiative for teens: simple lessons on saving, budgeting and financial security.",
       "tags": [
         "Finance",
         "Education"
       ],
       "link": "https://www.instagram.com/paisapath_foundation",
       "metric": "Founder"
-    },
-    {
-      "name": "Scribe",
-      "desc": "Details coming soon.",
-      "tags": [],
-      "link": "",
-      "metric": ""
-    },
-    {
-      "name": "Python & AI prototypes",
-      "desc": "Small experiments with Python, artificial intelligence and computer vision.",
-      "tags": [
-        "Python",
-        "AI",
-        "Computer Vision"
-      ],
-      "link": "",
-      "metric": "Experiments"
     }
   ],
   "achievements": [
