@@ -123,7 +123,7 @@ window.Admin = (function () {
     blog: { label: "Blog" },
     profile: { label: "Profile", fields: [
       F("name", "Name"), F("handle", "Short handle (nav bar)"), F("role", "Role line"), F("tagline", "Tagline"), F("bio", "Short bio (2-3 sentences, used by Google and AI tools)", "textarea"), F("photo", "Photo (path in the repo, e.g. assets/me.jpg)"),
-      F("email", "Email"),
+      F("email", "Contact email (shown on the site)"), F("noReplyEmail", "No-reply email (sender for future subscriber emails, not shown)"),
       F("links", "Links", "list", { title: (it) => it.label || "Link", blank: () => ({ label: "", url: "" }), fields: [F("label", "Label"), F("url", "URL")] }),
       F("stats", "Home stats", "list", { title: (it) => `${it.value} · ${it.label}`, blank: () => ({ value: "0", label: "" }), fields: [F("value", "Number"), F("label", "Label")] }),
       F("focus", "Focus areas (home)", "list", { title: (it) => it.title || "Area", blank: () => ({ title: "", text: "" }), fields: [F("title", "Title"), F("text", "Text")] }),

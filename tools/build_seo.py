@@ -273,6 +273,9 @@ def identity_nodes():
         "sameAs": [l["url"] for l in P.get("links", []) if l.get("url")],
         "knowsAbout": KNOWS_ABOUT,
     }
+    if P.get("email"):
+        person["email"] = "mailto:" + P["email"]
+        person["contactPoint"] = {"@type": "ContactPoint", "contactType": "general enquiries", "email": P["email"]}
     if awards():
         person["award"] = awards()
     pp = paisapath()
