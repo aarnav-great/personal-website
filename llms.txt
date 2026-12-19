@@ -19,9 +19,7 @@ When I'm not studying, I'm writing code, reading about markets and businesses, o
 
 ## Projects
 
-- **PaisaPath** (Founder): A financial literacy initiative for students: simple lessons on saving, budgeting and investing. Link: https://www.instagram.com/paisapath_foundation
-- **Scribe**: Details coming soon.
-- **Python & AI prototypes** (Experiments): Small experiments with Python, artificial intelligence and computer vision.
+- **PaisaPath** (Founder): A financial literacy initiative for teens: simple lessons on saving, budgeting and financial security. Link: https://www.instagram.com/paisapath_foundation
 
 ## Achievements
 
