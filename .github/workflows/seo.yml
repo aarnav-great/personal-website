@@ -31,7 +31,7 @@ jobs:
       - run: python tools/build_seo.py
       - name: Commit changes
         run: |
-          git add -A sitemap.xml llms.txt index.html blog about projects achievements assets/uploads
+          git add -A  # this job only changes generated files and cleaned photos
           if git diff --cached --quiet; then echo "Nothing to update"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
