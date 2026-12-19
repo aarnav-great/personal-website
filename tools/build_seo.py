@@ -2,10 +2,11 @@
 """Build the files search engines and AI tools read, from content.json and posts/*.md.
 
 Writes:
+  about/, projects/, achievements/, blog/   static, crawlable copies of each section
   blog/<slug>/index.html   a static, crawlable page for every blog post
   sitemap.xml              home page + every post, with <lastmod> from git
   llms.txt                 a plain Markdown summary of the site for AI models
-  index.html               only the part between the "seo:static" markers (name, bio, links)
+  index.html               only the parts between the "seo:static" and "seo:jsonld" markers
 
 Run it from the repository root:  python3 tools/build_seo.py
 A GitHub Action (.github/workflows/seo.yml) runs it after every change to content or posts.
@@ -222,58 +223,142 @@ def nice_date(d):
         return d
 
 
-# ---------------- blog/<slug>/index.html ----------------
-POST_PAGE = """<!DOCTYPE html>
+# ---------------- structured data (JSON-LD) ----------------
+# Facts that search engines and AI assistants read. Keep them true and in step with the site.
+DESCRIPTION = "High school student, developer, and founder of PaisaPath based in Surat, India."
+KNOWS_ABOUT = ["Python", "Artificial Intelligence", "Computer Vision", "Financial Literacy", "Web Development"]
+LOCATION = "Surat, Gujarat, India"
+WEBSITE_ID = SITE + "/#website"
+ORG_ID = SITE + "/#paisapath"
+PHOTO = absolute(P.get("photo") or "/assets/me.jpg")
+HOST = SITE.split("//")[1]
+PASTELS = ["var(--mint)", "var(--yellow)", "var(--lilac)", "var(--sky)", "var(--peach)"]
+
+
+def e(s):
+    return html.escape(str(s), quote=True)
+
+
+def awards():
+    """Achievement titles as awards; 'Founded …' style milestones are not awards."""
+    out = []
+    for a in P.get("achievements", []):
+        t = strip_tags(a.get("title", "")).strip()
+        if not t or re.match(r"(?i)^(founded|started|launched|built)\b", t):
+            continue
+        y = str(a.get("year", "")).strip()
+        out.append("%s (%s)" % (t, y) if re.match(r"^\d{4}$", y) else t)
+    return out
+
+
+def paisapath():
+    return next((p for p in P.get("projects", []) if p.get("name", "").lower().startswith("paisapath")), {})
+
+
+def identity_nodes():
+    """The Person, PaisaPath and the WebSite: the same on every page, linked by @id."""
+    first, _, last = NAME.partition(" ")
+    person = {
+        "@type": "Person",
+        "@id": PERSON_ID,
+        "name": NAME,
+        "givenName": first,
+        "familyName": last,
+        "url": SITE + "/",
+        "image": {"@type": "ImageObject", "url": PHOTO, "caption": "Photo of " + NAME},
+        "description": DESCRIPTION,
+        "jobTitle": "Founder",
+        "worksFor": {"@id": ORG_ID},
+        "homeLocation": {"@type": "Place", "name": LOCATION},
+        "sameAs": [l["url"] for l in P.get("links", []) if l.get("url")],
+        "knowsAbout": KNOWS_ABOUT,
+    }
+    if awards():
+        person["award"] = awards()
+    pp = paisapath()
+    org = {
+        "@type": "Organization",
+        "@id": ORG_ID,
+        "name": "PaisaPath",
+        "description": strip_tags(pp.get("desc", "")) or "A financial literacy initiative for students.",
+        "founder": {"@id": PERSON_ID},
+    }
+    if pp.get("link"):
+        org["url"] = pp["link"]
+        org["sameAs"] = [pp["link"]]
+    website = {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        "url": SITE + "/",
+        "name": NAME,
+        "alternateName": [HOST, NAME + " | Portfolio & Blog"],
+        "inLanguage": "en",
+        "author": {"@id": PERSON_ID},
+        "publisher": {"@id": PERSON_ID},
+    }
+    return [person, org, website]
+
+
+def breadcrumb(*items):
+    return {"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
+
+
+def jsonld(nodes, indent="  "):
+    text = json.dumps({"@context": "https://schema.org", "@graph": nodes}, indent=2, ensure_ascii=False)
+    text = text.replace("</", "<\\/")
+    return '%s<script type="application/ld+json">\n%s\n%s</script>' % (
+        indent, "\n".join(indent + "  " + l for l in text.split("\n")), indent)
+
+
+# ---------------- shared page shell for every generated page ----------------
+ICONS = """  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />"""
+NAV = [("Home", "/"), ("About", "/about/"), ("Projects", "/projects/"), ("Achievements", "/achievements/"), ("Blog", "/blog/")]
+SHELL = """<!DOCTYPE html>
 {generated}
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title} | {name}</title>
+  <title>{title}</title>
   <meta name="description" content="{desc}" />
   <meta name="author" content="{name}" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="{url}" />
-  <meta property="og:type" content="article" />
+  <meta property="og:type" content="{og_type}" />
   <meta property="og:site_name" content="{name}" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{desc}" />
   <meta property="og:url" content="{url}" />
   <meta property="og:image" content="{image}" />
-  <meta property="article:published_time" content="{date}" />
-  <meta property="article:author" content="{site}/" />
-  <meta name="twitter:card" content="{card}" />
+  <meta property="og:locale" content="en_IN" />
+{extra}  <meta name="twitter:card" content="{card}" />
   <meta name="twitter:title" content="{title}" />
   <meta name="twitter:description" content="{desc}" />
   <meta name="twitter:image" content="{image}" />
   <meta name="color-scheme" content="light dark" />
   <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
-  <link rel="alternate" type="text/markdown" href="{site}/posts/{slug}.md" />
+{icons}
+  <link rel="alternate" type="text/markdown" title="llms.txt" href="{site}/llms.txt" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/style.css" />
-  <script type="application/ld+json">
 {jsonld}
-  </script>
 </head>
 <body>
-  <header class="nav">
+  <header class="nav plain">
     <a href="/" class="brand"><span class="brand-coin">₹</span><span>{name}</span></a>
     <nav id="menu" aria-label="Main">
-      <a href="/">Home</a>
-      <a href="/#/about">About</a>
-      <a href="/#/projects">Projects</a>
-      <a href="/#/achievements">Achievements</a>
-      <a href="/#/blog" class="on">Blog</a>
+{nav}
     </nav>
   </header>
   <main>
-    <article class="post card">
-{cover}      <div class="post-meta"><time datetime="{date}">{nice}</time> · {minutes} min read · by <a href="/">{name}</a></div>
-      <h1>{title}</h1>
+    <div class="page">
 {body}
-    </article>
-    <p style="text-align:center"><a href="/#/blog" class="btn ghost">← All posts</a></p>
+    </div>
   </main>
   <footer class="foot"><span>© {year} {name}</span><span class="muted"><a href="/">{host}</a></span></footer>
 </body>
@@ -281,38 +366,229 @@ POST_PAGE = """<!DOCTYPE html>
 """
 
 
+def page(file, *, title, desc, url, body, nodes, active, og_type="website", image=PHOTO, card="summary", extra=""):
+    nav = "\n".join('      <a href="%s"%s>%s</a>' % (u, ' class="on" aria-current="page"' if n == active else "", n) for n, u in NAV)
+    write(file, SHELL.format(
+        generated=GENERATED, title=e(title), desc=e(desc), name=e(NAME), url=url, og_type=og_type, image=e(image),
+        extra=extra, card=card, icons=ICONS, site=SITE, jsonld=jsonld(nodes), nav=nav, year=dt.date.today().year,
+        host=HOST, body="\n".join(("      " + l) if l.strip() else "" for l in body.strip("\n").split("\n"))))
+
+
+def interactive(hash_route):
+    return '<p class="interactive"><a class="btn ghost" href="/#/%s">✨ Open the interactive version</a></p>' % hash_route
+
+
+def file_label(p):
+    stem = os.path.splitext(os.path.basename(p))[0]
+    return re.sub(r"-[a-z0-9]{6,}$", "", stem).replace("-", " ").replace("_", " ").strip() or "certificate"
+
+
+def gallery(items, caption, cls=""):
+    """Same markup as js/gallery.js, with plain links so it works without JavaScript."""
+    items = [m for m in (items or []) if m]
+    photos = [m for m in items if not m.lower().endswith(".pdf")]
+    pdfs = [m for m in items if m.lower().endswith(".pdf")]
+    if not items:
+        return ""
+    out = ['<div class="gallery %s">' % cls]
+    for i, m in enumerate(photos):
+        alt = caption if len(photos) == 1 else "%s, photo %d" % (caption, i + 1)
+        out.append('  <a class="g-img" href="%s"><img src="%s" alt="%s" loading="lazy"></a>' % (e(m), e(m), e(alt)))
+    for m in pdfs:
+        out.append('  <a class="g-pdf" href="%s" target="_blank" rel="noopener"><span class="g-pdf-ico">PDF</span>'
+                   '<span><b>Certificate</b><small>%s</small></span></a>' % (e(m), e(file_label(m))))
+    out.append("</div>")
+    return "\n".join(out)
+
+
+def paragraphs(text):
+    return "\n".join("<p>%s</p>" % e(l.strip()) for l in str(text or "").split("\n") if l.strip())
+
+
+# ---------------- /about/ ----------------
+def build_about():
+    url = SITE + "/about/"
+    facts = "\n".join("    <dt>%s</dt><dd>%s</dd>" % (f["label"], f["value"]) for f in P.get("facts", []))
+    links = "\n".join('    <a class="chip" href="%s" rel="me noopener" target="_blank">%s ↗</a>' % (e(l["url"]), e(l["label"]))
+                      for l in P.get("links", []))
+    if P.get("email"):
+        links += '\n    <a class="chip" href="mailto:%s">Email ↗</a>' % e(P["email"])
+    focus = "\n".join("    <li><b>%s:</b> %s</li>" % (e(f["title"]), e(f["text"])) for f in P.get("focus", []))
+    story = "\n".join("  <p>%s</p>" % s for s in P.get("story", []))
+    body = f"""
+<section class="page-head"><h1>About <span class="hl">{e(NAME)}</span></h1><p>{e(DESCRIPTION)}</p></section>
+<div class="about-grid">
+  <div class="card story">
+  <p>{e(strip_tags(BIO))}</p>
+{story}
+  <h2 class="label">What {e(NAME.split()[0])} works on</h2>
+  <ul>
+{focus}
+  </ul>
+  </div>
+  <div class="card">
+  <figure class="portrait"><img src="{e(P.get("photo") or "/assets/me.jpg")}" alt="Photo of {e(NAME)}" width="480" height="480"></figure>
+  <h2 class="label">Quick facts</h2>
+  <dl class="facts">
+{facts}
+  </dl>
+  <h2 class="label">Find {e(NAME.split()[0])} online</h2>
+  <div class="links">
+{links}
+  </div>
+  </div>
+</div>
+{interactive("about")}"""
+    nodes = identity_nodes() + [
+        {"@type": ["AboutPage", "ProfilePage"], "@id": url + "#page", "url": url, "name": "About " + NAME,
+         "isPartOf": {"@id": WEBSITE_ID}, "mainEntity": {"@id": PERSON_ID}, "about": {"@id": PERSON_ID},
+         "dateModified": git_date("content.json")},
+        breadcrumb(("Home", SITE + "/"), ("About", url)),
+    ]
+    page("about/index.html", title="About %s | %s" % (NAME, HOST), url=url, body=body, nodes=nodes, active="About",
+         og_type="profile", desc="About %s: %s Story, quick facts and links to %s's profiles." % (
+             NAME, DESCRIPTION, NAME.split()[0]))
+
+
+# ---------------- /projects/ ----------------
+def build_projects():
+    url = SITE + "/projects/"
+    cards, items = [], []
+    for i, p in enumerate(P.get("projects", [])):
+        media = [m for m in p.get("media", []) or [] if m]
+        photo = next((m for m in media if not m.lower().endswith(".pdf")), "")
+        metric = '<span class="metric">%s</span>' % e(p["metric"]) if p.get("metric") else ""
+        band = ('<div class="band band-photo">%s%s</div>' % (gallery(media, p["name"], "g-cover"), metric) if photo
+                else '<div class="band" style="background:%s">%s</div>' % (PASTELS[i % 5], metric))
+        tags = "".join('<span class="chip">%s</span>' % e(t) for t in p.get("tags", []))
+        cards.append(f"""  <article class="card project">
+    {band}
+    <div class="body">
+      <h2>{e(p["name"])}</h2>
+      <p>{e(p.get("desc", ""))}</p>
+      <div class="tags">{tags}</div>
+      {"" if photo else gallery(media, p["name"])}
+      {'<a class="visit" href="%s" target="_blank" rel="noopener">Visit ↗</a>' % e(p["link"]) if p.get("link") else ""}
+    </div>
+  </article>""")
+        item = {"@type": "CreativeWork", "name": p["name"], "description": strip_tags(p.get("desc", "")),
+                "creator": {"@id": PERSON_ID}, "keywords": p.get("tags", [])}
+        if p.get("link"):
+            item["url"] = p["link"]
+        if photo:
+            item["image"] = absolute(photo)
+        if p.get("name", "").lower().startswith("paisapath"):
+            item["about"] = {"@id": ORG_ID}
+        items.append({"@type": "ListItem", "position": i + 1, "item": item})
+    body = f"""
+<section class="page-head"><h1>Projects by <span class="hl">{e(NAME)}</span></h1><p>Projects, initiatives and experiments.</p></section>
+<section class="grid">
+{chr(10).join(cards) or '  <p class="muted">Projects coming soon.</p>'}
+</section>
+{interactive("projects")}"""
+    names = ", ".join(p["name"] for p in P.get("projects", []))
+    nodes = identity_nodes() + [
+        {"@type": "CollectionPage", "@id": url + "#page", "url": url, "name": "Projects by " + NAME,
+         "isPartOf": {"@id": WEBSITE_ID}, "about": {"@id": PERSON_ID},
+         "mainEntity": {"@type": "ItemList", "itemListElement": items}},
+        breadcrumb(("Home", SITE + "/"), ("Projects", url)),
+    ]
+    page("projects/index.html", title="Projects by %s | %s" % (NAME, HOST), url=url, body=body, nodes=nodes,
+         active="Projects", desc="Projects built by %s%s." % (NAME, (": " + names) if names else ""))
+
+
+# ---------------- /achievements/ ----------------
+def build_achievements():
+    url = SITE + "/achievements/"
+    rows, items = [], []
+    for i, a in enumerate(P.get("achievements", [])):
+        title = a["title"].strip()
+        rows.append(f"""  <div class="ach">
+    <span class="badge">🏆</span>
+    <article class="card">
+      <span class="chip">{e(a.get("year", ""))}</span>
+      <h2>{e(title)}</h2>
+      {paragraphs(a.get("detail"))}
+      {gallery(a.get("media"), title)}
+    </article>
+  </div>""")
+        items.append({"@type": "ListItem", "position": i + 1, "name": "%s (%s)" % (title, a.get("year", "")),
+                      "description": " ".join(strip_tags(a.get("detail", "")).split())})
+    body = f"""
+<section class="page-head"><h1>Achievements of <span class="hl">{e(NAME)}</span></h1><p>Milestones so far, newest first.</p></section>
+<section class="timeline">
+{chr(10).join(rows) or '  <p class="muted">Coming soon.</p>'}
+</section>
+{interactive("achievements")}"""
+    top = "; ".join(t.strip() for t in [a["title"] for a in P.get("achievements", [])][:3])
+    nodes = identity_nodes() + [
+        {"@type": "CollectionPage", "@id": url + "#page", "url": url, "name": "Achievements of " + NAME,
+         "isPartOf": {"@id": WEBSITE_ID}, "about": {"@id": PERSON_ID},
+         "mainEntity": {"@type": "ItemList", "itemListElement": items}},
+        breadcrumb(("Home", SITE + "/"), ("Achievements", url)),
+    ]
+    page("achievements/index.html", title="Achievements of %s | %s" % (NAME, HOST), url=url, body=body, nodes=nodes,
+         active="Achievements", desc="Awards and milestones of %s%s." % (NAME, (": " + top) if top else ""))
+
+
+# ---------------- /blog/ ----------------
+def build_blog_index():
+    url = SITE + "/blog/"
+    rows = []
+    for p in POSTS:
+        tags = "".join('<span class="chip">%s</span>' % e(t) for t in p["tags"])
+        cover = '<img class="row-cover" src="%s" alt="" loading="lazy">' % e(p["cover"]) if p["cover"] else ""
+        rows.append(f"""  <a class="card post-row{" with-cover" if p["cover"] else ""}" href="/blog/{p["slug"]}/">
+    <span class="date">{nice_date(p["date"])}</span>
+    <div><h2>{e(p["title"])}</h2><p>{e(p["summary"])}</p><div class="tags">{tags}</div></div>
+    {cover}
+  </a>""")
+    body = f"""
+<section class="page-head"><h1>Blog by <span class="hl">{e(NAME)}</span></h1><p>Notes on economics, money, startups and code.</p></section>
+<section class="posts">
+{chr(10).join(rows) or '  <p class="muted">No posts yet.</p>'}
+</section>
+{interactive("blog")}"""
+    nodes = identity_nodes() + [
+        {"@type": "Blog", "@id": url + "#blog", "url": url, "name": "Blog by " + NAME, "inLanguage": "en",
+         "isPartOf": {"@id": WEBSITE_ID}, "author": {"@id": PERSON_ID},
+         "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "url": "%s/blog/%s/" % (SITE, p["slug"]),
+                       "datePublished": p["date"], "author": {"@id": PERSON_ID}} for p in POSTS]},
+        breadcrumb(("Home", SITE + "/"), ("Blog", url)),
+    ]
+    page("blog/index.html", title="Blog by %s | %s" % (NAME, HOST), url=url, body=body, nodes=nodes, active="Blog",
+         desc="The blog of %s: notes on economics, money, startups and code." % NAME)
+
+
+# ---------------- /blog/<slug>/ ----------------
 def build_posts():
     wanted = set()
     for p in POSTS:
         url = "%s/blog/%s/" % (SITE, p["slug"])
-        image = absolute(p["cover"]) if p["cover"] else SITE + "/assets/me.jpg"
+        image = absolute(p["cover"]) if p["cover"] else PHOTO
         desc = p["summary"] or strip_tags(markdown(p["body"]))[:155]
-        jsonld = {
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            "headline": p["title"],
-            "description": desc,
-            "datePublished": p["date"],
-            "dateModified": p["updated"],
-            "url": url,
-            "mainEntityOfPage": url,
-            "image": image,
-            "keywords": p["tags"],
-            "author": {"@type": "Person", "@id": PERSON_ID, "name": NAME, "url": SITE + "/"},
-            "publisher": {"@type": "Person", "@id": PERSON_ID, "name": NAME},
+        cover = '  <img class="post-cover" src="%s" alt="%s">\n' % (e(p["cover"]), e(p["title"])) if p["cover"] else ""
+        body = f"""
+<article class="post card">
+{cover}  <div class="post-meta"><time datetime="{p["date"]}">{nice_date(p["date"])}</time> · {max(1, round(len(p["body"].split()) / 200))} min read · by <a href="/about/" rel="author">{e(NAME)}</a></div>
+  <h1>{e(p["title"])}</h1>
+{chr(10).join("  " + l for l in markdown(p["body"]).split(chr(10)))}
+</article>
+<p style="text-align:center"><a href="/blog/" class="btn ghost">← All posts</a></p>"""
+        post = {
+            "@type": "BlogPosting", "@id": url + "#post", "headline": p["title"], "description": desc,
+            "datePublished": p["date"], "dateModified": p["updated"], "url": url, "mainEntityOfPage": url,
+            "image": image, "keywords": p["tags"], "inLanguage": "en",
+            "author": {"@id": PERSON_ID}, "publisher": {"@id": PERSON_ID}, "isPartOf": {"@id": SITE + "/blog/#blog"},
         }
-        e = lambda s: html.escape(str(s), quote=True)
-        page = POST_PAGE.format(
-            generated=GENERATED, title=e(p["title"]), name=e(NAME), desc=e(desc), url=url, site=SITE,
-            slug=p["slug"], date=p["date"], nice=nice_date(p["date"]),
-            minutes=max(1, round(len(p["body"].split()) / 200)),
-            body="\n".join("      " + l for l in markdown(p["body"]).split("\n")),
-            jsonld="\n".join("  " + l for l in json.dumps(jsonld, indent=2, ensure_ascii=False).replace("</", "<\\/").split("\n")),
-            year=dt.date.today().year, host=SITE.split("//")[1], image=e(image),
-            card="summary_large_image" if p["cover"] else "summary",
-            cover=('      <img class="post-cover" src="%s" alt="%s">\n' % (e(p["cover"]), e(p["title"]))) if p["cover"] else "",
-        )
-        write("blog/%s/index.html" % p["slug"], page)
+        nodes = identity_nodes() + [post, breadcrumb(("Home", SITE + "/"), ("Blog", SITE + "/blog/"), (p["title"], url))]
+        extra = ('  <meta property="article:published_time" content="%s" />\n'
+                 '  <meta property="article:modified_time" content="%s" />\n'
+                 '  <meta property="article:author" content="%s/about/" />\n'
+                 '  <link rel="alternate" type="text/markdown" href="%s/posts/%s.md" />\n') % (p["date"], p["updated"], SITE, SITE, p["slug"])
+        page("blog/%s/index.html" % p["slug"], title="%s | %s" % (p["title"], NAME), desc=desc, url=url, body=body,
+             nodes=nodes, active="Blog", og_type="article", image=image,
+             card="summary_large_image" if p["cover"] else "summary", extra=extra)
         wanted.add(p["slug"])
     # remove pages of posts that were deleted (only folders this script made)
     if os.path.isdir(path("blog")):
@@ -325,14 +601,22 @@ def build_posts():
 
 # ---------------- sitemap.xml ----------------
 def build_sitemap():
-    site_files = ["content.json", "css", "js", "assets/me.jpg"]
-    home_date = max([git_date(*site_files)] + [p["updated"] for p in POSTS])
-    urls = [(SITE + "/", home_date, "1.0")]
-    urls += [("%s/blog/%s/" % (SITE, p["slug"]), p["updated"], "0.8") for p in POSTS]
+    content_date = git_date("content.json", "assets/uploads")
+    home_date = max([git_date("content.json", "css", "js", "assets/me.jpg", "index.html")] + [p["updated"] for p in POSTS])
+    blog_date = max([p["updated"] for p in POSTS] or [content_date])
+    urls = [(SITE + "/", home_date, "1.0", PHOTO),
+            (SITE + "/about/", git_date("content.json", "assets/me.jpg"), "0.9", PHOTO),
+            (SITE + "/projects/", content_date, "0.8", ""),
+            (SITE + "/achievements/", content_date, "0.8", ""),
+            (SITE + "/blog/", blog_date, "0.7", "")]
+    urls += [("%s/blog/%s/" % (SITE, p["slug"]), p["updated"], "0.6", absolute(p["cover"]) if p["cover"] else "") for p in POSTS]
     body = "\n".join(
-        "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n    <priority>%s</priority>\n  </url>" % u for u in urls)
+        "  <url>\n    <loc>%s</loc>\n    <lastmod>%s</lastmod>\n    <priority>%s</priority>\n%s  </url>" % (
+            loc, mod, pri, ("    <image:image><image:loc>%s</image:loc></image:image>\n" % img) if img else "")
+        for loc, mod, pri, img in urls)
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n'
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % body)
+          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+          'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n%s\n</urlset>\n' % body)
 
 
 # ---------------- llms.txt ----------------
@@ -343,6 +627,22 @@ def build_llms():
     L += ["- **Website:** %s/" % SITE]
     if P.get("email"):
         L += ["- **Email:** %s" % P["email"]]
+    first = NAME.split()[0]
+    pp = paisapath()
+    L += ["", "## Quick answers", "",
+          "- **Who is %s?** %s is a %s%s" % (NAME, NAME, DESCRIPTION[0].lower() + DESCRIPTION[1:],
+                                            " Official website: %s/" % SITE),
+          "- **What is PaisaPath?** %s It was founded by %s." % (strip_tags(pp.get("desc", "")) or "A financial literacy initiative for students.", NAME)]
+    wins = []
+    for a in P.get("achievements", []):
+        t = strip_tags(a.get("title", "")).strip()
+        if not t or re.match(r"(?i)^(founded|started|launched|built)\b", t):
+            continue
+        detail = re.split(r"(?<=[.!?])\s", " ".join(strip_tags(a.get("detail", "")).split()))[0]
+        wins.append("%s (%s)%s" % (t, a.get("year", ""), (": " + detail.rstrip(".")) if detail else ""))
+    if wins:
+        L += ["- **What has %s achieved?** %s." % (first, "; ".join(wins))]
+    L += ["- **Where can I find %s online?** %s" % (first, ", ".join("%s: %s" % (l["label"], l["url"]) for l in P.get("links", [])))]
     L += ["", "## About", ""] + [strip_tags(s) + "\n" for s in P.get("story", [])]
     L += ["## Projects", ""]
     for pr in P.get("projects", []):
@@ -367,10 +667,10 @@ def build_llms():
         for p in POSTS] or ["- No posts yet."]
     L += ["", "## Pages", "",
           "- [Home](%s/)" % SITE,
-          "- [About](%s/#/about)" % SITE,
-          "- [Projects](%s/#/projects)" % SITE,
-          "- [Achievements](%s/#/achievements)" % SITE,
-          "- [Blog](%s/#/blog)" % SITE,
+          "- [About](%s/about/)" % SITE,
+          "- [Projects](%s/projects/)" % SITE,
+          "- [Achievements](%s/achievements/)" % SITE,
+          "- [Blog](%s/blog/)" % SITE,
           "", "## Profiles", ""]
     L += ["- [%s](%s)" % (l["label"], l["url"]) for l in P.get("links", [])]
     L += ["", "## Optional", "",
@@ -390,6 +690,8 @@ def build_index():
                       for p in POSTS[:10])
     projects = "\n".join("          <li><strong>%s</strong>%s</li>" % (e(pr["name"]), (": " + e(strip_tags(pr["desc"]))) if pr.get("desc") else "")
                          for pr in P.get("projects", []))
+    achievements = "\n".join("          <li><strong>%s</strong> (%s)</li>" % (e(a["title"].strip()), e(a.get("year", "")))
+                             for a in P.get("achievements", []))
     block = f"""{start}
     <div class="page seo-static">
       <section class="hero">
@@ -397,13 +699,17 @@ def build_index():
           <h1>{e(NAME)}</h1>
           <p class="role">{e(P.get("role", ""))}</p>
           <p class="tagline">{e(strip_tags(BIO))}</p>
-          <p class="cta"><a class="btn" href="/#/about">About me →</a> <a class="btn ghost" href="/#/projects">See projects</a></p>
+          <p class="cta"><a class="btn" href="/about/">About me →</a> <a class="btn ghost" href="/projects/">See projects</a></p>
         </div>
       </section>
       <section class="card">
         <h2>Projects</h2>
         <ul>
 {projects}
+        </ul>
+        <h2>Achievements</h2>
+        <ul>
+{achievements}
         </ul>
         <h2>Blog</h2>
         <ul>
@@ -413,12 +719,28 @@ def build_index():
     </div>
     {end}"""
     new = re.sub(re.escape(start) + r"[\s\S]*?" + re.escape(end), lambda _: block, src)
+    # structured data for the home page, between the seo:jsonld markers
+    js, jend = "<!-- seo:jsonld -->", "<!-- /seo:jsonld -->"
+    if js not in new:
+        new = re.sub(r'  <script type="application/ld\+json">[\s\S]*?</script>', lambda _: "  %s\n  %s" % (js, jend), new, count=1)
+    home = SITE + "/"
+    nodes = identity_nodes() + [{
+        "@type": "ProfilePage", "@id": home + "#profile", "url": home, "name": NAME + " | Portfolio & Blog",
+        "isPartOf": {"@id": WEBSITE_ID}, "mainEntity": {"@id": PERSON_ID}, "about": {"@id": PERSON_ID},
+        "dateModified": git_date("content.json", "index.html"),
+        "hasPart": [{"@type": "WebPage", "name": n, "url": SITE + u} for n, u in NAV[1:]],
+    }]
+    new = re.sub(re.escape(js) + r"[\s\S]*?" + re.escape(jend), lambda _: "%s\n%s\n  %s" % (js, jsonld(nodes), jend), new)
     write("index.html", new)
 
 
 if __name__ == "__main__":
     os.chdir(ROOT)
     build_posts()
+    build_blog_index()
+    build_about()
+    build_projects()
+    build_achievements()
     build_sitemap()
     build_llms()
     build_index()

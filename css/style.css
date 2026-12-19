@@ -466,3 +466,20 @@ body.lb-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+
+/* ---------- Static pages (about/, projects/, achievements/, blog/) made by tools/build_seo.py ---------- */
+.page-head h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 0; }
+.project .body h2, .ach h2, .post-row h2 { font-size: 21px; margin: 8px 0 4px; }
+.project .body h2 { margin-top: 0; }
+.post-row h2 { margin: 0 0 4px; }
+.card h2.label { font: 600 13px Inter, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 22px 0 14px; }
+.story ul { padding-left: 20px; }
+.ach p + p { margin-top: 8px; }
+.interactive { text-align: center; margin-top: 36px; }
+@media (max-width: 920px) {
+  .nav.plain { flex-wrap: wrap; row-gap: 10px; }
+  .nav.plain nav#menu { display: flex; position: static; flex-direction: row; flex-wrap: wrap; width: 100%; margin: 0;
+    padding: 0; background: none; border: 0; box-shadow: none; scrollbar-width: none; }
+  .nav.plain nav#menu { gap: 2px; justify-content: space-between; }
+  .nav.plain nav#menu a { padding: 5px 6px; font-size: 13px; white-space: nowrap; }
+}

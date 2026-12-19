@@ -31,10 +31,13 @@ jobs:
       - run: python tools/build_seo.py
       - name: Commit changes
         run: |
-          git add -A sitemap.xml llms.txt index.html blog assets/uploads
+          git add -A sitemap.xml llms.txt index.html blog about projects achievements assets/uploads
           if git diff --cached --quiet; then echo "Nothing to update"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update sitemap, llms.txt, blog pages and photos"
           git pull --rebase origin main
           git push
+      - name: Tell Bing / ChatGPT search about the pages (IndexNow)
+        continue-on-error: true
+        run: sleep 90 && python tools/indexnow.py

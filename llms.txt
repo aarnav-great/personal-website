@@ -9,6 +9,13 @@
 - **Website:** https://aarnavk.co.in/
 - **Email:** aarnkej@gmail.com
 
+## Quick answers
+
+- **Who is Aarnav Kejriwal?** Aarnav Kejriwal is a high school student, developer, and founder of PaisaPath based in Surat, India. Official website: https://aarnavk.co.in/
+- **What is PaisaPath?** A financial literacy initiative for teens: simple lessons on saving, budgeting and financial security. It was founded by Aarnav Kejriwal.
+- **What has Aarnav achieved?** Young Indians Quiz, National Round (2026): Won 2nd Prize in the Young Indians Quiz's National Round.
+- **Where can I find Aarnav online?** LinkedIn: https://www.linkedin.com/in/aarnav-kejriwal-7329a7363, GitHub: https://github.com/aarnav-great, Instagram: https://www.instagram.com/paisapath_foundation
+
 ## About
 
 I'm Aarnav, a student who sits at the meeting point of economics and technology.
@@ -42,10 +49,10 @@ Had a very enriching experience in the event and looking forward to future endea
 ## Pages
 
 - [Home](https://aarnavk.co.in/)
-- [About](https://aarnavk.co.in/#/about)
-- [Projects](https://aarnavk.co.in/#/projects)
-- [Achievements](https://aarnavk.co.in/#/achievements)
-- [Blog](https://aarnavk.co.in/#/blog)
+- [About](https://aarnavk.co.in/about/)
+- [Projects](https://aarnavk.co.in/projects/)
+- [Achievements](https://aarnavk.co.in/achievements/)
+- [Blog](https://aarnavk.co.in/blog/)
 
 ## Profiles
 

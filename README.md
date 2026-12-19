@@ -53,11 +53,13 @@ Files go to `assets/uploads/<year>/`. The first photo of a project becomes its c
 On every push, the GitHub Action (`tools/optimize_images.py`) shrinks big photos to 2000 px and removes hidden EXIF data such as GPS location.
 
 ## SEO and AI search (GEO)
-- `index.html` has the title, description, canonical, Open Graph / Twitter tags and **JSON-LD** (Person, WebSite, ProfilePage).
-- Your name, bio, projects and post links are in plain HTML (between the `seo:static` markers), so crawlers and AI tools see them without JavaScript.
-- `robots.txt`, `sitemap.xml` and `llms.txt` are in the root. Each post also gets a static page at `/blog/<slug>/`.
-- `tools/build_seo.py` generates `sitemap.xml`, `llms.txt`, `blog/` and the static block from `content.json` and `posts/`.
-  A GitHub Action (`.github/workflows/seo.yml`) runs it automatically after every content or post change, so you never edit those files by hand.
+- **Crawlable pages.** The site itself uses `#/` links, which Google and AI crawlers treat as one page. So `tools/build_seo.py` also writes plain HTML copies at `/about/`, `/projects/`, `/achievements/`, `/blog/` and `/blog/<slug>/`, each with its own title, description and canonical URL. Each copy has a "✨ Open the interactive version" button.
+- **Structured data (JSON-LD)** on every page: Person (with awards, profiles and skills), PaisaPath as an Organization founded by you, WebSite, the page type and breadcrumbs. It is built from `content.json`, so new achievements appear automatically. The fixed wording (description, skills, city) is at the top of the "structured data" part of `tools/build_seo.py`.
+- **For AI tools:** `llms.txt` (with a "Quick answers" section), and `robots.txt` that explicitly welcomes Googlebot, Bingbot, GPTBot / OAI-SearchBot (ChatGPT), Google-Extended (Gemini), ClaudeBot, PerplexityBot and Applebot.
+- **Sitemap** `sitemap.xml` lists every page, with `<lastmod>` dates and photos.
+- **IndexNow:** after each change the GitHub Action tells Bing (used by ChatGPT search and Copilot) and other engines which pages changed. The key file is `<32 hex characters>.txt` in the root; keep it.
+- **Favicon** files (`favicon.ico`, `favicon.svg`, `apple-touch-icon.png`) give Google the icon it shows next to your name in results.
+- Nothing here needs editing by hand: the GitHub Action (`.github/workflows/seo.yml`) runs `tools/build_seo.py` after every content or post change.
 - `.nojekyll` makes GitHub Pages serve every file as-is.
 
 ## Run locally
