@@ -42,6 +42,16 @@ The token is encrypted with that password (PBKDF2 + AES-GCM) and saved as `admin
 All content lives in **`content.json`**; blog posts are Markdown files in `posts/`.
 You can still edit these by hand (or with `./new-post.sh "Title"`) if you prefer.
 
+## Photos and certificates
+
+Achievements, projects and blog posts can carry photos (JPG, PNG, WebP) and PDF certificates, up to 10 MB each.
+
+- **Pages CMS:** Site content → Achievements or Projects → *Photos & certificates*. For a post, use *Cover photo*, or the image button in the editor.
+- **Admin page:** open an item → *+ Add photo / PDF* → **Save & publish**. In the blog editor, use *Cover photo* or *Insert photo / PDF where the cursor is*.
+
+Files go to `assets/uploads/<year>/`. The first photo of a project becomes its card cover. Visitors can click a photo to open it full screen; PDFs open in a new tab.
+On every push, the GitHub Action (`tools/optimize_images.py`) shrinks big photos to 2000 px and removes hidden EXIF data such as GPS location.
+
 ## SEO and AI search (GEO)
 - `index.html` has the title, description, canonical, Open Graph / Twitter tags and **JSON-LD** (Person, WebSite, ProfilePage).
 - Your name, bio, projects and post links are in plain HTML (between the `seo:static` markers), so crawlers and AI tools see them without JavaScript.

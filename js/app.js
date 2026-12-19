@@ -75,16 +75,20 @@
       <section class="grid">
         ${(P.projects || []).length ? "" : `<p class="muted">Projects coming soon.</p>`}
         ${(P.projects || []).map((p, i) => {
-          const tag = p.link ? "a" : "div";
-          return `<${tag} class="card project" ${p.link ? `href="${esc(p.link)}" target="_blank" rel="noopener"` : ""}>
-            <div class="band" style="background:${PASTELS[i % 5]}"><div class="ico">${iconFor(p.name + " " + (p.tags || []).join(" "), i)}</div>${p.metric ? `<span class="metric">${esc(p.metric)}</span>` : ""}</div>
+          const media = (p.media || []).filter(Boolean);
+          const hasPhoto = media.some((m) => !window.Gallery.isPdf(m));
+          return `<div class="card project${p.link ? " linked" : ""}">
+            ${hasPhoto
+              ? `<div class="band band-photo">${window.Gallery.html(media, p.name, "g-cover")}${p.metric ? `<span class="metric">${esc(p.metric)}</span>` : ""}</div>`
+              : `<div class="band" style="background:${PASTELS[i % 5]}"><div class="ico">${iconFor(p.name + " " + (p.tags || []).join(" "), i)}</div>${p.metric ? `<span class="metric">${esc(p.metric)}</span>` : ""}</div>`}
             <div class="body">
               <h3>${esc(p.name)}</h3>
               <p>${esc(p.desc)}</p>
               <div class="tags">${(p.tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>
-              ${p.link ? `<span class="visit">Visit ↗</span>` : ""}
+              ${hasPhoto ? "" : window.Gallery.html(media, p.name)}
+              ${p.link ? `<a class="visit" href="${esc(p.link)}" target="_blank" rel="noopener">Visit ↗</a>` : ""}
             </div>
-          </${tag}>`;
+          </div>`;
         }).join("")}
       </section>`;
     },
@@ -101,6 +105,7 @@
               <span class="chip">${esc(a.year)}</span>
               <h3>${esc(a.title)}</h3>
               <p>${esc(a.detail)}</p>
+              ${window.Gallery.html(a.media, a.title)}
             </div>
           </div>`).join("")}
       </section>`;
@@ -143,10 +148,11 @@
         const el = $("#posts");
         if (!el) return;
         el.innerHTML = list.length ? list.map((p) => `
-          <a class="card post-row" href="#/blog/${p.slug}">
+          <a class="card post-row${p.cover ? " with-cover" : ""}" href="#/blog/${p.slug}">
             <span class="date">${fmtDate(p.date)}</span>
             <div><h3>${esc(p.title)}</h3><p>${esc(p.summary || "")}</p>
             <div class="tags">${(p.tags || "").split(",").filter((t) => t.trim()).map((t) => `<span class="chip">${esc(t.trim())}</span>`).join("")}</div></div>
+            ${p.cover ? `<img class="row-cover" src="${esc(p.cover)}" alt="" loading="lazy">` : ""}
           </a>`).join("") : `<p class="muted">No posts yet.</p>`;
         window.Fx.page("blog", el);
       }).catch(() => { $("#posts").innerHTML = offlineMsg(); });
@@ -180,7 +186,7 @@
       const p = (await loadPosts()).find((x) => x.slug === slug);
       if (!p) { el.innerHTML = "<h2>Post not found</h2>"; return; }
       document.title = `${p.title} — ${P.name}`;
-      el.innerHTML = `<div class="post-meta">${fmtDate(p.date)} · ${readTime(p.body)} min read</div><h1>${esc(p.title)}</h1>${window.MD.render(p.body)}`;
+      el.innerHTML = `${p.cover ? `<img class="post-cover" src="${esc(p.cover)}" alt="${esc(p.title)}">` : ""}<div class="post-meta">${fmtDate(p.date)} · ${readTime(p.body)} min read</div><h1>${esc(p.title)}</h1>${window.MD.render(p.body)}`;
     } catch { el.innerHTML = offlineMsg(); }
   }
 

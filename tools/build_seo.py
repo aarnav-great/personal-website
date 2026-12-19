@@ -163,6 +163,17 @@ def strip_tags(s):
     return html.unescape(re.sub(r"<[^>]+>", "", s or ""))
 
 
+def absolute(p):
+    return p if re.match(r"^https?://", p) else SITE + "/" + p.lstrip("/")
+
+
+def media_links(items):
+    items = [m for m in (items or []) if m]
+    if not items:
+        return ""
+    return " Photos/certificates: " + ", ".join(absolute(m) for m in items)
+
+
 def slugify(s):
     return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", s.lower()))
 
@@ -194,6 +205,7 @@ def load_posts():
             "slug": slug, "title": meta.get("title") or slug, "date": date[:10],
             "updated": max(updated, date[:10]), "summary": meta.get("summary", ""),
             "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
+            "cover": meta.get("cover", ""),
             "body": body,
         })
     posts.sort(key=lambda p: p["date"], reverse=True)
@@ -226,13 +238,13 @@ POST_PAGE = """<!DOCTYPE html>
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{desc}" />
   <meta property="og:url" content="{url}" />
-  <meta property="og:image" content="{site}/assets/me.jpg" />
+  <meta property="og:image" content="{image}" />
   <meta property="article:published_time" content="{date}" />
   <meta property="article:author" content="{site}/" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="{card}" />
   <meta name="twitter:title" content="{title}" />
   <meta name="twitter:description" content="{desc}" />
-  <meta name="twitter:image" content="{site}/assets/me.jpg" />
+  <meta name="twitter:image" content="{image}" />
   <meta name="color-scheme" content="light dark" />
   <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
   <link rel="alternate" type="text/markdown" href="{site}/posts/{slug}.md" />
@@ -257,7 +269,7 @@ POST_PAGE = """<!DOCTYPE html>
   </header>
   <main>
     <article class="post card">
-      <div class="post-meta"><time datetime="{date}">{nice}</time> · {minutes} min read · by <a href="/">{name}</a></div>
+{cover}      <div class="post-meta"><time datetime="{date}">{nice}</time> · {minutes} min read · by <a href="/">{name}</a></div>
       <h1>{title}</h1>
 {body}
     </article>
@@ -273,6 +285,7 @@ def build_posts():
     wanted = set()
     for p in POSTS:
         url = "%s/blog/%s/" % (SITE, p["slug"])
+        image = absolute(p["cover"]) if p["cover"] else SITE + "/assets/me.jpg"
         desc = p["summary"] or strip_tags(markdown(p["body"]))[:155]
         jsonld = {
             "@context": "https://schema.org",
@@ -283,7 +296,7 @@ def build_posts():
             "dateModified": p["updated"],
             "url": url,
             "mainEntityOfPage": url,
-            "image": SITE + "/assets/me.jpg",
+            "image": image,
             "keywords": p["tags"],
             "author": {"@type": "Person", "@id": PERSON_ID, "name": NAME, "url": SITE + "/"},
             "publisher": {"@type": "Person", "@id": PERSON_ID, "name": NAME},
@@ -295,7 +308,9 @@ def build_posts():
             minutes=max(1, round(len(p["body"].split()) / 200)),
             body="\n".join("      " + l for l in markdown(p["body"]).split("\n")),
             jsonld="\n".join("  " + l for l in json.dumps(jsonld, indent=2, ensure_ascii=False).replace("</", "<\\/").split("\n")),
-            year=dt.date.today().year, host=SITE.split("//")[1],
+            year=dt.date.today().year, host=SITE.split("//")[1], image=e(image),
+            card="summary_large_image" if p["cover"] else "summary",
+            cover=('      <img class="post-cover" src="%s" alt="%s">\n' % (e(p["cover"]), e(p["title"]))) if p["cover"] else "",
         )
         write("blog/%s/index.html" % p["slug"], page)
         wanted.add(p["slug"])
@@ -338,10 +353,11 @@ def build_llms():
             line += ": %s" % strip_tags(pr["desc"])
         if pr.get("link"):
             line += " Link: %s" % pr["link"]
+        line += media_links(pr.get("media"))
         L.append(line)
     if P.get("achievements"):
         L += ["", "## Achievements", ""]
-        L += ["- %s: **%s**%s" % (a.get("year", ""), a["title"], (" — " + a["detail"]) if a.get("detail") else "")
+        L += ["- %s: **%s**%s%s" % (a.get("year", ""), a["title"], (" — " + a["detail"]) if a.get("detail") else "", media_links(a.get("media")))
               for a in P["achievements"]]
     if P.get("focus"):
         L += ["", "## Interests", ""] + ["- **%s:** %s" % (f["title"], f["text"]) for f in P["focus"]]

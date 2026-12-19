@@ -1,11 +1,12 @@
 # Keeps sitemap.xml, llms.txt, blog/<slug>/ pages and the static part of index.html
-# in step with content.json and posts/ (e.g. after a Pages CMS or admin-page edit).
+# in step with content.json and posts/ (e.g. after a Pages CMS or admin-page edit),
+# and shrinks / cleans photos uploaded to assets/uploads/.
 name: Update SEO files
 
 on:
   push:
     branches: [main]
-    paths: ["content.json", "posts/**", "tools/build_seo.py", "index.html"]
+    paths: ["content.json", "posts/**", "assets/uploads/**", "tools/**", "index.html"]
   workflow_dispatch:
 
 permissions:
@@ -22,12 +23,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # full history, for <lastmod> dates
-      - run: python3 tools/build_seo.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Shrink photos and remove hidden details (EXIF, GPS)
+        run: pip install --quiet pillow && python tools/optimize_images.py
+      - run: python tools/build_seo.py
       - name: Commit changes
         run: |
-          git add -A sitemap.xml llms.txt index.html blog
+          git add -A sitemap.xml llms.txt index.html blog assets/uploads
           if git diff --cached --quiet; then echo "Nothing to update"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update sitemap, llms.txt and blog pages"
+          git commit -m "Update sitemap, llms.txt, blog pages and photos"
+          git pull --rebase origin main
           git push

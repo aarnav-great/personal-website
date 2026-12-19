@@ -45,6 +45,61 @@ window.Admin = (function () {
     });
     return j.content.sha;
   }
+  /* ---------------- photo / PDF uploads ----------------
+     Files go to assets/uploads/<year>/ straight away. Photos are shrunk to 1800px and saved
+     again as JPEG first, which also removes hidden details such as GPS location. */
+  const MAX = 10 * 1024 * 1024;
+  const blobUrls = {}; // uploaded this session: show the local copy until the site redeploys
+  const viewUrl = (p) => blobUrls[p] || p;
+  const isPdf = (p) => /\.pdf$/i.test(p || "");
+  const bufToB64 = (buf) => {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(bin);
+  };
+  async function shrink(file) {
+    if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)) return file;
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+      const k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+      const keepPng = file.type === "image/png" && file.size < 1.5e6;
+      if (keepPng && k === 1) return file;
+      const c = document.createElement("canvas");
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      const ctx = c.getContext("2d");
+      if (!keepPng) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+      ctx.drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r, keepPng ? "image/png" : "image/jpeg", 0.85));
+      return new File([blob], file.name.replace(/\.[a-z0-9]+$/i, "") + (keepPng ? ".png" : ".jpg"), { type: blob.type });
+    } catch { return file; }
+  }
+  async function upload(file) {
+    const f = await shrink(file);
+    const ext = ((f.name.match(/\.([a-z0-9]+)$/i) || [])[1] || "").toLowerCase();
+    if (!/^(jpe?g|png|webp|gif|pdf)$/.test(ext)) throw new Error(`${file.name}: use a JPG, PNG or PDF.`);
+    if (f.size > MAX) throw new Error(`${file.name} is over 10 MB.`);
+    const base = slugify(f.name.replace(/\.[a-z0-9]+$/i, "")).slice(0, 40);
+    const path = `assets/uploads/${new Date().getFullYear()}/${base}-${Date.now().toString(36)}.${ext}`;
+    await gh(`/contents/${encodeURI(path)}`, {
+      method: "PUT", body: JSON.stringify({ message: `Upload ${f.name}`, content: bufToB64(await f.arrayBuffer()), branch: REPO.branch })
+    });
+    blobUrls["/" + path] = URL.createObjectURL(f);
+    return "/" + path;
+  }
+  async function uploadAll(input, onEach) {
+    const files = [...input.files], label = input.nextElementSibling, was = label.textContent;
+    input.disabled = true;
+    for (let i = 0; i < files.length; i++) {
+      label.textContent = `Uploading ${i + 1} of ${files.length}…`;
+      try { onEach(await upload(files[i])); }
+      catch (e) { window.Fx && window.Fx.toast("Upload failed: " + e.message); }
+    }
+    input.disabled = false; label.textContent = was;
+  }
+  const thumb = (m, act, path) => `<div class="adm-thumb">${isPdf(m) ? `<span class="g-pdf-ico">PDF</span>` : `<img src="${esc(viewUrl(m))}" alt="">`}
+    <button type="button" data-act="${act}" ${path ? `data-path='${esc(JSON.stringify(path))}'` : ""} title="Remove">✕</button></div>`;
+
   async function deleteFile(path, message, sha) {
     await gh(`/contents/${encodeURI(path)}`, { method: "DELETE", body: JSON.stringify({ message, sha, branch: REPO.branch }) });
   }
@@ -55,15 +110,15 @@ window.Admin = (function () {
     projects: { label: "Projects", fields: [
       F("projects", "Projects", "list", {
         title: (it) => it.name || "Untitled project",
-        blank: () => ({ name: "New project", desc: "", tags: [], link: "", metric: "" }),
+        blank: () => ({ name: "New project", desc: "", tags: [], link: "", metric: "", media: [] }),
         fields: [F("name", "Name"), F("desc", "Description", "textarea"), F("tags", "Tags (comma separated)", "tags"),
-          F("link", "Link (optional URL)"), F("metric", "Highlight (e.g. Founder, 500+ users)")]
+          F("link", "Link (optional URL)"), F("metric", "Highlight (e.g. Founder, 500+ users)"), F("media", "Photos & certificates", "media")]
       })] },
     achievements: { label: "Achievements", fields: [
       F("achievements", "Achievements (newest first)", "list", {
         title: (it) => `${it.year || "—"} · ${it.title || "Untitled"}`,
-        blank: () => ({ year: String(new Date().getFullYear()), title: "New achievement", detail: "" }),
-        fields: [F("year", "Year"), F("title", "Title"), F("detail", "Details", "textarea")]
+        blank: () => ({ year: String(new Date().getFullYear()), title: "New achievement", detail: "", media: [] }),
+        fields: [F("year", "Year"), F("title", "Title"), F("detail", "Details", "textarea"), F("media", "Photos & certificates", "media")]
       })] },
     blog: { label: "Blog" },
     profile: { label: "Profile", fields: [
@@ -106,6 +161,13 @@ window.Admin = (function () {
             ${def.fields.map((f) => fieldHTML(f, [...path, i, f.key])).join("")}
           </details>`).join("")}
         <button class="btn ghost adm-add" data-act="add" data-path='${p}' data-tab="${tab}">+ Add</button></div>`;
+    }
+    if (def.type === "media") {
+      const items = v || [];
+      return `<div class="adm-f"><span>${def.label}</span>
+        <div class="adm-media">${items.map((m, i) => thumb(m, "media-del", [...path, i])).join("")}
+          <label class="adm-upload"><input type="file" accept="image/*,application/pdf" multiple data-upload='${p}'><span>＋ Add photo / PDF</span></label></div>
+        <small class="muted">Photos (JPG, PNG) or PDF certificates. Big photos are shrunk automatically. Press Save &amp; publish after adding.</small></div>`;
     }
     const big = ["textarea", "lines", "paras"].includes(def.type);
     const input = big
@@ -155,6 +217,7 @@ window.Admin = (function () {
     root = document.getElementById("adm");
     root.addEventListener("input", onInput);
     root.addEventListener("click", onClick);
+    root.addEventListener("change", onChange);
     intent = sub || null;
     if (state) applyIntent();
     draw();
@@ -170,7 +233,7 @@ window.Admin = (function () {
       dirty = true;
     } else if (intent === "new-post") {
       tab = "blog";
-      const start = () => { editing = { slug: null, title: "", date: new Date().toISOString().slice(0, 10), tags: "", summary: "", body: "", isNew: true }; draw(); };
+      const start = () => { editing = { slug: null, title: "", date: new Date().toISOString().slice(0, 10), tags: "", summary: "", cover: "", body: "", isNew: true }; draw(); };
       posts ? start() : loadPosts().then(start);
     }
     intent = null;
@@ -339,6 +402,35 @@ window.Admin = (function () {
     if (b) b.disabled = false;
   }
 
+  const keepOpen = (path) => { // keep the list item that holds `path` open after redrawing
+    for (let n = path.length - 1; n > 0; n--) if (typeof path[n] === "number") {
+      const it = getAt(state, path.slice(0, n + 1));
+      if (it && typeof it === "object" && !Array.isArray(it)) Object.defineProperty(it, "__open", { value: true, enumerable: false, configurable: true });
+    }
+  };
+
+  async function onChange(e) {
+    const el = e.target;
+    if (el.dataset.upload) {
+      const path = JSON.parse(el.dataset.upload);
+      await uploadAll(el, (url) => { const list = getAt(state, path) || []; list.push(url); setAt(state, path, list); markDirty(); });
+      keepOpen(path); draw();
+    } else if (el.dataset.postUpload) {
+      const ta = root.querySelector('[data-post="body"]');
+      let at = ta ? ta.selectionStart : editing.body.length;
+      await uploadAll(el, (url) => {
+        if (el.dataset.postUpload === "cover") editing.cover = url;
+        else {
+          const snippet = isPdf(url) ? `\n\n[📄 View certificate (PDF)](${url})\n\n` : `\n\n![${editing.title || "Photo"}](${url})\n\n`;
+          editing.body = editing.body.slice(0, at) + snippet + editing.body.slice(at);
+          at += snippet.length;
+        }
+        editing.dirty = true;
+      });
+      draw();
+    }
+  }
+
   async function onClick(e) {
     const b = e.target.closest("[data-act]");
     if (!b) return;
@@ -354,6 +446,11 @@ window.Admin = (function () {
     if (act === "logout") return (!dirty || confirm("Discard unsaved changes?")) && logout();
     if (act === "tab") { tab = b.dataset.tab; editing = null; draw(); if (tab === "blog" && !posts) loadPosts(); return; }
     if (act === "save") return save();
+    if (act === "media-del") {
+      const path = JSON.parse(b.dataset.path), list = getAt(state, path.slice(0, -1));
+      list.splice(path[path.length - 1], 1); markDirty(); keepOpen(path); return draw();
+    }
+    if (act === "cover-del") { editing.cover = ""; editing.dirty = true; return draw(); }
     if (act === "add") {
       const list = getAt(state, path) || setAt(state, path, []) || getAt(state, path);
       const def = findDef(TABS[tab].fields, path);
@@ -398,7 +495,7 @@ window.Admin = (function () {
       posts = await Promise.all(JSON.parse(idx.text).map(async (slug) => {
         const f = await readFile(`posts/${slug}.md`);
         const { meta, body } = window.MD.frontMatter(f.text);
-        return { slug, sha: f.sha, body, title: meta.title || slug, date: meta.date || "", tags: meta.tags || "", summary: meta.summary || "" };
+        return { slug, sha: f.sha, body, title: meta.title || slug, date: meta.date || "", tags: meta.tags || "", summary: meta.summary || "", cover: meta.cover || "" };
       }));
       posts.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     } catch (e) { posts = []; window.Fx && window.Fx.toast("Couldn't load posts: " + e.message); }
@@ -420,7 +517,11 @@ window.Admin = (function () {
             <label class="adm-f"><span>Tags (comma separated)</span><input data-post="tags" value="${esc(editing.tags)}"></label>
           </div>
           <label class="adm-f"><span>Summary (one line)</span><input data-post="summary" value="${esc(editing.summary)}"></label>
+          <div class="adm-f"><span>Cover photo (optional)</span>
+            <div class="adm-media">${editing.cover ? thumb(editing.cover, "cover-del") : ""}
+              <label class="adm-upload"><input type="file" accept="image/*" data-post-upload="cover"><span>${editing.cover ? "Change cover" : "＋ Add cover photo"}</span></label></div></div>
           <label class="adm-f"><span>Post (Markdown: # heading, **bold**, *italic*, - list, [link](url))</span><textarea data-post="body" rows="18">${esc(editing.body)}</textarea></label>
+          <label class="adm-upload adm-insert"><input type="file" accept="image/*,application/pdf" multiple data-post-upload="inline"><span>🖼 Insert photo / PDF where the cursor is</span></label>
           <div class="adm-save"><span id="post-status" class="muted"></span>
             ${editing.isNew ? "" : `<button class="btn ghost" data-act="del-post">Delete</button>`}
             <button class="btn" data-act="save-post">Publish post</button></div>
@@ -431,7 +532,9 @@ window.Admin = (function () {
 
   function updatePreview() {
     const el = root.querySelector("#adm-preview");
-    if (el) el.innerHTML = `<div class="post-meta">${esc(editing.date)} · preview</div><h1>${esc(editing.title || "Untitled")}</h1>${window.MD.render(editing.body || "")}`;
+    if (!el) return;
+    el.innerHTML = `${editing.cover ? `<img class="post-cover" src="${esc(viewUrl(editing.cover))}" alt="">` : ""}<div class="post-meta">${esc(editing.date)} · preview</div><h1>${esc(editing.title || "Untitled")}</h1>${window.MD.render(editing.body || "")}`;
+    el.querySelectorAll("img").forEach((i) => { const src = i.getAttribute("src"); if (blobUrls[src]) i.src = blobUrls[src]; });
   }
 
   const slugify = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "post";
@@ -441,7 +544,7 @@ window.Admin = (function () {
     const st = root.querySelector("#post-status");
     if (!editing.title.trim()) { st.textContent = "Give the post a title first."; return; }
     st.textContent = "Publishing…";
-    const md = `---\ntitle: ${oneLine(editing.title)}\ndate: ${editing.date}\ntags: ${oneLine(editing.tags)}\nsummary: ${oneLine(editing.summary)}\n---\n\n${editing.body.trim()}\n`;
+    const md = `---\ntitle: ${oneLine(editing.title)}\ndate: ${editing.date}\ntags: ${oneLine(editing.tags)}\nsummary: ${oneLine(editing.summary)}\n${editing.cover ? `cover: ${editing.cover}\n` : ""}---\n\n${editing.body.trim()}\n`;
     try {
       if (editing.isNew) {
         let slug = slugify(editing.title);

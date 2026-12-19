@@ -1,7 +1,10 @@
 # Pages CMS (https://app.pagescms.org): sign in with GitHub to edit this site, no token needed.
 media:
-  input: assets
-  output: /assets
+  input: assets/uploads
+  output: /assets/uploads
+  rename: safe
+  maxsize: 10MB
+  extensions: [jpg, jpeg, png, webp, gif, pdf]
 
 settings:
   content:
@@ -39,6 +42,9 @@ content:
       - name: summary
         label: One-line summary
         type: string
+      - name: cover
+        label: Cover photo (optional)
+        type: image
       - name: body
         label: Post
         type: rich-text
@@ -56,6 +62,12 @@ content:
           - { name: year, label: Year, type: string }
           - { name: title, label: Title, type: string }
           - { name: detail, label: Details, type: text }
+          - name: media
+            label: Photos & certificates (JPG, PNG or PDF)
+            type: file
+            options:
+              multiple: true
+              extensions: [jpg, jpeg, png, webp, gif, pdf]
       - name: projects
         label: Projects
         type: object
@@ -66,6 +78,12 @@ content:
           - { name: tags, label: Tags, type: string, list: true }
           - { name: link, label: Link (optional), type: string }
           - { name: metric, label: "Highlight (e.g. Founder, 500+ users)", type: string }
+          - name: media
+            label: "Photos & certificates (first photo is the card cover)"
+            type: file
+            options:
+              multiple: true
+              extensions: [jpg, jpeg, png, webp, gif, pdf]
       - { name: name, label: Name, type: string }
       - { name: handle, label: Short handle, type: string }
       - { name: role, label: Role line, type: string }
