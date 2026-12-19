@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects (GitHub Pages ignores this file).
+# https://developers.cloudflare.com/pages/configuration/redirects/
+/admin   /#/admin   302
+/admin/  /#/admin   302

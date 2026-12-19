@@ -68,10 +68,17 @@ The blog loads files with `fetch`, so use a local server instead of opening the 
 python3 -m http.server 8000    # then open http://localhost:8000
 ```
 
-## Hosting (private repo)
-GitHub Pages from a private repo needs a paid GitHub plan. Free alternatives that work with
-private repos: **Cloudflare Pages**, **Netlify** or **Vercel**. Connect the repo, leave the build
-command empty and set the output directory to `/`.
+## Hosting on Cloudflare Pages
+1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → pick this repo.
+2. Framework preset **None**, build command **empty**, build output directory **`/`**. Deploy.
+3. Every push to `main` (admin page, Pages CMS, the SEO Action) redeploys automatically.
+4. `_headers` adds security headers and caching; `_redirects` makes `/admin` open the admin page.
+   `404.html` is served for missing pages. GitHub Pages ignores these files.
+5. Keep AI crawlers allowed: in the domain's **AI Crawl Control** / **Bots** settings, do not block AI bots and
+   turn off Cloudflare's managed `robots.txt`, or ChatGPT, Gemini and Claude will be told to stay away.
+   Keep **Rocket Loader** off (it reorders the site's scripts).
+
+`CNAME` and `.nojekyll` are only for GitHub Pages; delete `CNAME` once GitHub Pages is turned off.
 
 ## Structure
 ```
