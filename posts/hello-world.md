@@ -15,7 +15,7 @@ I'm interested in how money works and in writing code, and this site is where th
 - **Economics** in everyday news
 - **Code**: things I build with Python, JavaScript and PHP
 - **PaisaPath**: what we're learning while teaching financial literacy to students
-
+- **And ...** Whichever rabbit hole keeps me awake till 1 AM
 > The best time to learn about money is before you have much of it.
 
 Thanks for stopping by.
