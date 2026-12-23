@@ -363,7 +363,7 @@ SHELL = """<!DOCTYPE html>
 {body}
     </div>
   </main>
-  <footer class="foot"><span>© {year} {name}</span><span class="muted"><a href="/">{host}</a></span></footer>
+  <footer class="foot"><span>© {year} {name}</span><span class="muted"><a href="https://lab.aarnavk.co.in/">🧪 Lab</a> · <a href="/">{host}</a></span></footer>
 </body>
 </html>
 """
@@ -674,6 +674,7 @@ def build_llms():
           "- [Projects](%s/projects/)" % SITE,
           "- [Achievements](%s/achievements/)" % SITE,
           "- [Blog](%s/blog/)" % SITE,
+          "- [Aarnav's Lab](https://lab.aarnavk.co.in/): mini projects and experiments",
           "", "## Profiles", ""]
     L += ["- [%s](%s)" % (l["label"], l["url"]) for l in P.get("links", [])]
     L += ["", "## Optional", "",
