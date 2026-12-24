@@ -231,6 +231,12 @@ LOCATION = "Surat, Gujarat, India"
 WEBSITE_ID = SITE + "/#website"
 ORG_ID = SITE + "/#paisapath"
 PHOTO = absolute(P.get("photo") or "/assets/me.jpg")
+# Wide 1200x630 card used for link previews (WhatsApp, LinkedIn, X...). The photo stays in JSON-LD.
+OG_IMAGE = SITE + "/assets/og.jpg?v=1"
+OG_DIM = ('  <meta property="og:image:type" content="image/jpeg" />\n'
+          '  <meta property="og:image:width" content="1200" />\n'
+          '  <meta property="og:image:height" content="630" />\n'
+          '  <meta property="og:image:alt" content="%s: Balance sheets to bash scripts. Student, builder, founder of PaisaPath." />\n')
 HOST = SITE.split("//")[1]
 PASTELS = ["var(--mint)", "var(--yellow)", "var(--lilac)", "var(--sky)", "var(--peach)"]
 
@@ -369,7 +375,9 @@ SHELL = """<!DOCTYPE html>
 """
 
 
-def page(file, *, title, desc, url, body, nodes, active, og_type="website", image=PHOTO, card="summary", extra=""):
+def page(file, *, title, desc, url, body, nodes, active, og_type="website", image=OG_IMAGE, card="summary_large_image", extra=""):
+    if image == OG_IMAGE:
+        extra = (OG_DIM % e(NAME)) + extra
     nav = "\n".join('      <a href="%s"%s>%s</a>' % (u, ' class="on" aria-current="page"' if n == active else "", n) for n, u in NAV)
     write(file, SHELL.format(
         generated=GENERATED, title=e(title), desc=e(desc), name=e(NAME), url=url, og_type=og_type, image=e(image),
@@ -568,7 +576,7 @@ def build_posts():
     wanted = set()
     for p in POSTS:
         url = "%s/blog/%s/" % (SITE, p["slug"])
-        image = absolute(p["cover"]) if p["cover"] else PHOTO
+        image = absolute(p["cover"]) if p["cover"] else OG_IMAGE
         desc = p["summary"] or strip_tags(markdown(p["body"]))[:155]
         cover = '  <img class="post-cover" src="%s" alt="%s">\n' % (e(p["cover"]), e(p["title"])) if p["cover"] else ""
         body = f"""
@@ -591,7 +599,7 @@ def build_posts():
                  '  <link rel="alternate" type="text/markdown" href="%s/posts/%s.md" />\n') % (p["date"], p["updated"], SITE, SITE, p["slug"])
         page("blog/%s/index.html" % p["slug"], title="%s | %s" % (p["title"], NAME), desc=desc, url=url, body=body,
              nodes=nodes, active="Blog", og_type="article", image=image,
-             card="summary_large_image" if p["cover"] else "summary", extra=extra)
+             card="summary_large_image", extra=extra)
         wanted.add(p["slug"])
     # remove pages of posts that were deleted (only folders this script made)
     if os.path.isdir(path("blog")):
