@@ -54,7 +54,7 @@ On every push, the GitHub Action (`tools/optimize_images.py`) shrinks big photos
 
 ## SEO and AI search (GEO)
 - **Crawlable pages.** The site itself uses `#/` links, which Google and AI crawlers treat as one page. So `tools/build_seo.py` also writes plain HTML copies at `/about/`, `/projects/`, `/achievements/`, `/blog/` and `/blog/<slug>/`, each with its own title, description and canonical URL. Each copy has a "✨ Open the interactive version" button.
-- **Structured data (JSON-LD)** on every page: Person (with awards, profiles and skills), PaisaPath as an Organization founded by you, WebSite, the page type and breadcrumbs. It is built from `content.json`, so new achievements appear automatically. The fixed wording (description, skills, city) is at the top of the "structured data" part of `tools/build_seo.py`.
+- **Structured data (JSON-LD)** on every page: Person (with awards, profiles and skills), WebSite, the page type and breadcrumbs. It is built from `content.json`, so new achievements appear automatically. The fixed wording (description, skills, city) is at the top of the "structured data" part of `tools/build_seo.py`.
 - **For AI tools:** `llms.txt` (with a "Quick answers" section), and `robots.txt` that explicitly welcomes Googlebot, Bingbot, GPTBot / OAI-SearchBot (ChatGPT), Google-Extended (Gemini), ClaudeBot, PerplexityBot and Applebot.
 - **Sitemap** `sitemap.xml` lists every page, with `<lastmod>` dates and photos.
 - **IndexNow:** after each change the GitHub Action tells Bing (used by ChatGPT search and Copilot) and other engines which pages changed. The key file is `<32 hex characters>.txt` in the root; keep it.

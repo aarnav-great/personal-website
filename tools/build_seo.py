@@ -225,18 +225,17 @@ def nice_date(d):
 
 # ---------------- structured data (JSON-LD) ----------------
 # Facts that search engines and AI assistants read. Keep them true and in step with the site.
-DESCRIPTION = "High school student, developer, and founder of PaisaPath based in Surat, India."
+DESCRIPTION = "High school student and developer based in Surat, India."
 KNOWS_ABOUT = ["Python", "Artificial Intelligence", "Computer Vision", "Financial Literacy", "Web Development"]
 LOCATION = "Surat, Gujarat, India"
 WEBSITE_ID = SITE + "/#website"
-ORG_ID = SITE + "/#paisapath"
 PHOTO = absolute(P.get("photo") or "/assets/me.jpg")
 # Wide 1200x630 card used for link previews (WhatsApp, LinkedIn, X...). The photo stays in JSON-LD.
-OG_IMAGE = SITE + "/assets/og.jpg?v=1"
+OG_IMAGE = SITE + "/assets/og.jpg?v=2"
 OG_DIM = ('  <meta property="og:image:type" content="image/jpeg" />\n'
           '  <meta property="og:image:width" content="1200" />\n'
           '  <meta property="og:image:height" content="630" />\n'
-          '  <meta property="og:image:alt" content="%s: Balance sheets to bash scripts. Student, builder, founder of PaisaPath." />\n')
+          '  <meta property="og:image:alt" content="%s: Balance sheets to bash scripts. Student and builder." />\n')
 HOST = SITE.split("//")[1]
 PASTELS = ["var(--mint)", "var(--yellow)", "var(--lilac)", "var(--sky)", "var(--peach)"]
 
@@ -257,12 +256,8 @@ def awards():
     return out
 
 
-def paisapath():
-    return next((p for p in P.get("projects", []) if p.get("name", "").lower().startswith("paisapath")), {})
-
-
 def identity_nodes():
-    """The Person, PaisaPath and the WebSite: the same on every page, linked by @id."""
+    """The Person and the WebSite: the same on every page, linked by @id."""
     first, _, last = NAME.partition(" ")
     person = {
         "@type": "Person",
@@ -273,8 +268,7 @@ def identity_nodes():
         "url": SITE + "/",
         "image": {"@type": "ImageObject", "url": PHOTO, "caption": "Photo of " + NAME},
         "description": DESCRIPTION,
-        "jobTitle": "Founder",
-        "worksFor": {"@id": ORG_ID},
+        "jobTitle": "Student",
         "homeLocation": {"@type": "Place", "name": LOCATION},
         "sameAs": [l["url"] for l in P.get("links", []) if l.get("url")],
         "knowsAbout": KNOWS_ABOUT,
@@ -284,17 +278,6 @@ def identity_nodes():
         person["contactPoint"] = {"@type": "ContactPoint", "contactType": "general enquiries", "email": P["email"]}
     if awards():
         person["award"] = awards()
-    pp = paisapath()
-    org = {
-        "@type": "Organization",
-        "@id": ORG_ID,
-        "name": "PaisaPath",
-        "description": strip_tags(pp.get("desc", "")) or "A financial literacy initiative for students.",
-        "founder": {"@id": PERSON_ID},
-    }
-    if pp.get("link"):
-        org["url"] = pp["link"]
-        org["sameAs"] = [pp["link"]]
     website = {
         "@type": "WebSite",
         "@id": WEBSITE_ID,
@@ -305,7 +288,7 @@ def identity_nodes():
         "author": {"@id": PERSON_ID},
         "publisher": {"@id": PERSON_ID},
     }
-    return [person, org, website]
+    return [person, website]
 
 
 def breadcrumb(*items):
@@ -488,8 +471,6 @@ def build_projects():
             item["url"] = p["link"]
         if photo:
             item["image"] = absolute(photo)
-        if p.get("name", "").lower().startswith("paisapath"):
-            item["about"] = {"@id": ORG_ID}
         items.append({"@type": "ListItem", "position": i + 1, "item": item})
     body = f"""
 <section class="page-head"><h1>Projects by <span class="hl">{e(NAME)}</span></h1><p>Projects, initiatives and experiments.</p></section>
@@ -639,11 +620,9 @@ def build_llms():
     if P.get("email"):
         L += ["- **Email:** %s" % P["email"]]
     first = NAME.split()[0]
-    pp = paisapath()
     L += ["", "## Quick answers", "",
           "- **Who is %s?** %s is a %s%s" % (NAME, NAME, DESCRIPTION[0].lower() + DESCRIPTION[1:],
-                                            " Official website: %s/" % SITE),
-          "- **What is PaisaPath?** %s It was founded by %s." % (strip_tags(pp.get("desc", "")) or "A financial literacy initiative for students.", NAME)]
+                                            " Official website: %s/" % SITE)]
     wins = []
     for a in P.get("achievements", []):
         t = strip_tags(a.get("title", "")).strip()

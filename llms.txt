@@ -1,9 +1,9 @@
 # Aarnav Kejriwal
 
-> Aarnav Kejriwal is a high school student and developer from Surat, India, and the founder of PaisaPath, a financial literacy initiative for students. Aarnav builds with Python, artificial intelligence and computer vision, and makes websites and tools for the web. This site collects Aarnav's projects, achievements and blog.
+> Aarnav Kejriwal is a high school student and developer from Surat, India. Aarnav builds with Python, artificial intelligence and computer vision, and makes websites and tools for the web. This site collects Aarnav's projects, achievements and blog.
 
-- **Role:** Student · Builder · Founder, PaisaPath
-- **Building:** PaisaPath
+- **Role:** Student · Builder
+- **Building:** Mini projects in Aarnav's Lab
 - **Into:** Economics · Finance · Code
 - **Stack:** Python · JavaScript · PHP · MySQL
 - **Website:** https://aarnavk.co.in/
@@ -11,35 +11,30 @@
 
 ## Quick answers
 
-- **Who is Aarnav Kejriwal?** Aarnav Kejriwal is a high school student, developer, and founder of PaisaPath based in Surat, India. Official website: https://aarnavk.co.in/
-- **What is PaisaPath?** A financial literacy initiative for teens: simple lessons on saving, budgeting and financial security. It was founded by Aarnav Kejriwal.
+- **Who is Aarnav Kejriwal?** Aarnav Kejriwal is a high school student and developer based in Surat, India. Official website: https://aarnavk.co.in/
 - **What has Aarnav achieved?** Young Indians Quiz, National Round (2026): Won 2nd Prize in the Young Indians Quiz's National Round.
-- **Where can I find Aarnav online?** LinkedIn: https://www.linkedin.com/in/aarnav-kejriwal-7329a7363, GitHub: https://github.com/aarnav-great, Instagram: https://www.instagram.com/paisapath_foundation
+- **Where can I find Aarnav online?** LinkedIn: https://www.linkedin.com/in/aarnav-kejriwal-7329a7363, GitHub: https://github.com/aarnav-great
 
 ## About
 
 I'm Aarnav, a student who sits at the meeting point of economics and technology.
 
-I founded PaisaPath to make financial literacy simple for students: what money is, how to save it, and how to make it grow.
-
 When I'm not studying, I'm writing code, reading about markets and businesses, or preparing for the next competition.
 
 ## Projects
 
-- **PaisaPath** (Founder): A financial literacy initiative for teens: simple lessons on saving, budgeting and financial security. Link: https://www.instagram.com/paisapath_foundation
 
 ## Achievements
 
 - 2026: **Young Indians Quiz, National Round ** — Won 2nd Prize in the Young Indians Quiz's National Round. Held in BSE, Mumbai on 5th November 2026.
  It covered Questions from Various Domains from Science to Economics.
 Had a very enriching experience in the event and looking forward to future endeavours.
-- Ongoing: **Founded PaisaPath** — Started a financial literacy initiative for students.
 
 ## Interests
 
 - **Economics & finance:** how money moves: markets, policy and personal finance
 - **Coding:** building websites and tools with Python, JavaScript, PHP and MySQL
-- **Entrepreneurship:** turning ideas into initiatives, starting with PaisaPath
+- **Entrepreneurship:** turning ideas into real projects
 - **Competitions:** olympiads, quizzes and hackathons
 
 ## Blog posts
@@ -59,7 +54,6 @@ Had a very enriching experience in the event and looking forward to future endea
 
 - [LinkedIn](https://www.linkedin.com/in/aarnav-kejriwal-7329a7363)
 - [GitHub](https://github.com/aarnav-great)
-- [Instagram](https://www.instagram.com/paisapath_foundation)
 
 ## Optional
 

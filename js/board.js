@@ -6,7 +6,7 @@ window.Board = (function () {
   const EASE = "cubic-bezier(.5, 0, .25, 1)";
 
   function markup(P) {
-    const role = (P.experience && P.experience[0]) || { title: "Founder", org: "PaisaPath" };
+    const role = (P.experience && P.experience[0]) || (P.education && P.education[0]) || { title: "Student", org: "Economics × Code" };
     const edu = (P.education && P.education[0]) || { title: "Student", org: "" };
     return `
       <div class="board" id="board" role="img" aria-label="Animated illustration: a cursor arranges cards about ${P.name}">
