@@ -64,9 +64,10 @@
   "projects": [
     {
       "name": "PaisaPal (Android)",
-      "desc": "An Android app I'm building. Coming soon!",
+      "desc": "Ask before you spend: a chat-based money app that knows your budget and tells you the truth about it. Coming soon to Android!",
       "tags": [
         "Android",
+        "Finance",
         "App"
       ],
       "link": "https://paisapal.aarnavk.co.in/",
