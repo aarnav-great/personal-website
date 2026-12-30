@@ -23,6 +23,8 @@ When I'm not studying, I'm writing code, reading about markets and businesses, o
 
 ## Projects
 
+- **PaisaPal (Android)** (Coming soon): An Android app I'm building. Coming soon! Link: https://paisapal.aarnavk.co.in/
+- **Aarnav's Lab** (Live): My playground for mini projects, experiments and small games about money, economics and code. Link: https://lab.aarnavk.co.in/
 
 ## Achievements
 

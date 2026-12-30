@@ -61,7 +61,28 @@
       "org": "Economics × Code"
     }
   ],
-  "projects": [],
+  "projects": [
+    {
+      "name": "PaisaPal (Android)",
+      "desc": "An Android app I'm building. Coming soon!",
+      "tags": [
+        "Android",
+        "App"
+      ],
+      "link": "https://paisapal.aarnavk.co.in/",
+      "metric": "Coming soon"
+    },
+    {
+      "name": "Aarnav's Lab",
+      "desc": "My playground for mini projects, experiments and small games about money, economics and code.",
+      "tags": [
+        "Web",
+        "Experiments"
+      ],
+      "link": "https://lab.aarnavk.co.in/",
+      "metric": "Live"
+    }
+  ],
   "achievements": [
     {
       "year": "2026",
